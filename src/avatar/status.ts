@@ -129,25 +129,26 @@ export function statusOf(path: number[], state: LifeState = stateAt(path)): Stat
   if (state.endingId) {
     // early death or a modest full life -> ghost; a big full life -> halo
     if (d < MAX_DEPTH) return 'ghost';
-    return state.money + state.clout >= 18 ? 'ascended' : 'ghost';
+    return (state.money + state.clout) / d >= 2.1 ? 'ascended' : 'ghost';
   }
   if (d === 1) return 'kid';
   if (d === 2) return 'teen';
   const m = state.money / d;
   const c = state.clout / d;
   const x = state.chaos / d;
-  if (m + c >= 2 && m >= 0.7 && c >= 0.7) return 'thriving';
-  if (d >= 3 && x >= 1.2 && m + c < 1.2) return 'burnt-out';
-  if (d >= 8 && x >= 1) return 'midlife-crisis';
-  if (d >= 8 && m + c >= 1.6) return 'silver-fox';
+  if (m + c >= 2.2 && m >= 0.8 && c >= 0.8) return 'thriving';
+  if (x >= 1.3 && m + c < 1.2) return 'burnt-out';
+  if (d >= 8 && x >= 1.25) return 'midlife-crisis';
+  if (d >= 8 && m + c >= 2) return 'silver-fox';
+  // lane flavour when the top stat is running hot and clearly leads
   const rates: Record<Stat, number> = { money: m, clout: c, chaos: x };
-  const top = (Object.keys(rates) as Stat[]).sort((a, b) => rates[b] - rates[a])[0];
+  const [top, second] = (Object.keys(rates) as Stat[]).sort((a, b) => rates[b] - rates[a]);
   const flavor = state.lane ? FLAVOR[state.lane]?.[top] : undefined;
-  if (flavor && rates[top] >= 1) return flavor;
-  if (x >= (d <= 2 ? 1.5 : 1.3)) return 'unhinged';
+  if (flavor && rates[top] >= 1.2 && rates[top] - rates[second] >= 0.2) return flavor;
+  if (x >= 1.2) return 'unhinged';
   if (state.money < 0) return 'broke';
   if (m >= 1) return 'loaded';
-  if (c >= 1.2) return 'famous';
-  if (d >= 2 && m + c < 1.1) return 'struggling';
+  if (c >= 1.1) return 'famous';
+  if (m + c < 1.2) return 'struggling';
   return 'grinding';
 }
