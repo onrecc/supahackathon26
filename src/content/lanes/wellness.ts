@@ -82,7 +82,7 @@ export const wellness: Scene[][] = [
       prompt: 'College offers you a spot. You worry the dining hall food will ruin your carefully tuned gut microbiome.',
       options: [
         { text: 'Major in "Holistic Systems" (you invented it)', clout: 2, chaos: 1 },
-        { text: 'Skip college for a silent retreat. Indefinitely.', end: 'wellness-silent-retreat', clout: 1, chaos: 1 },
+        { text: 'Skip college for a 6-month silent retreat', chaos: 2, clout: 1 },
         { text: 'Study CS but meditate in every lecture', money: 2, clout: 1 },
       ],
     },
@@ -142,7 +142,7 @@ export const wellness: Scene[][] = [
       options: [
         { text: 'Confiscate phones and resell the chargers', money: 2, chaos: 1 },
         { text: 'Livestream the detox from a hidden phone', clout: 3, chaos: 1, money: -1 },
-        { text: 'Take a vow of silence and never clock out', end: 'wellness-silent-retreat', clout: 1, chaos: 1 },
+        { text: 'Take a vow of silence. Get promoted for it.', clout: 2, chaos: 1 },
       ],
     },
   ],
@@ -222,7 +222,7 @@ export const wellness: Scene[][] = [
       prompt: 'A giant fitness company wants to buy your meditation app. Their CEO says "mindfulness" with air quotes.',
       options: [
         { text: 'Sell and immediately take a 6-month sabbatical', money: 3, chaos: -1 },
-        { text: 'Hold out for a better deal while breathing slowly', money: 1, clout: 2 },
+        { text: 'Negotiate by going silent. Forever.', end: 'wellness-silent-retreat', clout: 1, chaos: 1 },
         { text: 'Sell, then start an AI coach that judges your sleep', lane: 'ai', money: 1, chaos: 2 },
       ],
     },
@@ -270,11 +270,11 @@ export const wellness: Scene[][] = [
       ],
     },
     {
-      prompt: 'Dr. Sven is back from "a facility" with a new idea: reversing aging over Bluetooth. Bodhi has already signed on.',
+      prompt: 'Dr. Sven is back from "a facility". New pitch: reverse aging via Bluetooth and "premium plasma". Bodhi already signed up.',
       options: [
         { text: 'Buy the patent, shelve it, sell the shelf', money: 3, clout: -1 },
         { text: 'Be the face of it in a shirtless campaign', clout: 3, chaos: 1, money: -1 },
-        { text: 'Pair your pineal gland with his phone', chaos: 3, clout: 1, money: -1 },
+        { text: 'Take the plasma. Bodhi looks 19 already.', end: 'wellness-young-blood', chaos: 1, clout: 1 },
       ],
     },
     {

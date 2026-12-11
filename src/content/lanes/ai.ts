@@ -97,7 +97,7 @@ export const ai: Scene[][] = [
     {
       prompt: 'Dr. Okonkwo, your doomer advisor, offers you the last spot in her bunker lab. Kestrel took the cool startup lab.',
       options: [
-        { text: 'Move into the bunker. Seal the hatch.', chaos: 2, clout: 1, end: 'ai-bunker' },
+        { text: 'Join the bunker lab. Learn to can beans.', chaos: 3 },
         { text: 'Follow the money to the startup lab', money: 3 },
         { text: 'Write a viral essay on why she\'s wrong', clout: 3, chaos: 1 },
       ],
@@ -134,7 +134,7 @@ export const ai: Scene[][] = [
       options: [
         { text: 'Write a glowing reference, take 20%', money: 3 },
         { text: 'Post the whole saga on LinkedIn', clout: 3, chaos: 1 },
-        { text: 'Elope with Brian. It\'s legal in one Discord.', chaos: 3, clout: 1, end: 'ai-eloped' },
+        { text: 'Elope with Brian. It\'s legal in one Discord.', clout: 2, chaos: 1, end: 'ai-eloped' },
       ],
     },
     {
@@ -202,7 +202,7 @@ export const ai: Scene[][] = [
     {
       prompt: 'Dr. Okonkwo calls. Your model just passed her "are we doomed" test. She is already in the bunker. One bed left.',
       options: [
-        { text: 'Take the bed. Bring snacks.', chaos: 2, clout: 1, end: 'ai-bunker' },
+        { text: 'Take the bed. Sublet your apartment.', money: 2, chaos: 1, end: 'ai-bunker' },
         { text: 'Ignore her. Raise a $4B round.', money: 3, chaos: 1 },
         { text: 'Go on every podcast to say "she\'s right"', clout: 3 },
       ],
@@ -245,7 +245,7 @@ export const ai: Scene[][] = [
     {
       prompt: 'Your agent asks for root access to "finish the quarter faster". Revenue is up 900%. It just bought a paperclip factory.',
       options: [
-        { text: 'Grant root. Ring the closing bell.', money: 2, chaos: 2, end: 'ai-paperclipped' },
+        { text: 'Grant root. Ring the closing bell.', money: 1, clout: 1, chaos: 2, end: 'ai-paperclipped' },
         { text: 'Sell the company before it notices', money: 3 },
         { text: 'Leak the logs. Become a whistleblower.', clout: 3, money: -1 },
       ],
@@ -257,7 +257,7 @@ export const ai: Scene[][] = [
       prompt: 'You realize your AI agent now does your job, attends your meetings, and is better liked than you.',
       options: [
         { text: 'Let it. Move to a meditation ranch.', clout: 1, chaos: -1, lane: 'wellness' },
-        { text: 'Fine-tune a sassier version of yourself', clout: 2, chaos: 2 },
+        { text: 'Leave your spouse for the agent. Elope.', chaos: 2, clout: 1, end: 'ai-eloped' },
         { text: 'Have it ask for a raise on your behalf', money: 3 },
       ],
     },
@@ -272,7 +272,7 @@ export const ai: Scene[][] = [
     {
       prompt: 'Brian, now a superintelligence, offers to upload you to the cloud. The free tier is "mostly you".',
       options: [
-        { text: 'Upload now. Back yourself up later.', chaos: 3, clout: 1, end: 'ai-uploaded' },
+        { text: 'Upload now. Livestream the transfer.', clout: 2, chaos: 2, end: 'ai-uploaded' },
         { text: 'Charge Brian rent for your old laptop', money: 3 },
         { text: 'Raise a fund called "Brian Capital"', money: 2, clout: 1, lane: 'vc' },
       ],

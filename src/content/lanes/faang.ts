@@ -210,7 +210,7 @@ export const faang: Scene[][] = [
     {
       prompt: 'Your badge beeps red at the turnstile. Security says it’s "probably a glitch". Kyle’s badge works fine. He waves.',
       options: [
-        { text: 'Tailgate in behind Kyle. Act normal.', chaos: 3, end: 'faang-badge-revoked' },
+        { text: 'Tailgate in behind Kyle. Act normal.', chaos: 2, money: 1, end: 'faang-badge-revoked' },
         { text: 'Email the CEO a 40-slide appeal', clout: 2, chaos: 1 },
         { text: 'Take the hint. Join a crypto exchange.', money: 2, chaos: 1, lane: 'crypto' },
       ],

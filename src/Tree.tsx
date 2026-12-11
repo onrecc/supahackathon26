@@ -18,6 +18,8 @@ interface TNode {
   children: TNode[];
   color: string;
   label: string;
+  /** a choice nobody has made yet: drawn as a faint possible future */
+  phantom?: boolean;
 }
 
 function buildTree(lives: LifeRow[], now: number, ghost: number[] | null): TNode {
@@ -54,7 +56,50 @@ function buildTree(lives: LifeRow[], now: number, ghost: number[] | null): TNode
   if (ghost) for (let d = 0; d <= ghost.length; d++) get(ghost.slice(0, d));
   // stable child order by option index
   for (const n of nodes.values()) n.children.sort((a, b) => a.path[a.path.length - 1] - b.path[b.path.length - 1]);
+  addPhantoms(root);
   return root;
+}
+
+/** Every choice nobody has taken becomes a faint branch to its own grave, so the
+ *  tree shows the size of the possibility space, not just the lives lived so far. */
+function addPhantoms(root: TNode) {
+  const real: TNode[] = [];
+  const walk = (n: TNode) => {
+    real.push(n);
+    n.children.forEach(walk);
+  };
+  walk(root);
+  const ghosts: TNode[] = [];
+  const mk = (path: number[]): TNode => ({
+    key: `~${pathKey(path)}`,
+    path,
+    count: 0,
+    living: 0,
+    initials: [],
+    endingId: null,
+    children: [],
+    color: '#1f1f1f',
+    label: 'nobody has lived this yet',
+    phantom: true,
+  });
+  for (const n of real) {
+    if (n.endingId || n.path.length >= MAX_DEPTH) continue;
+    const taken = new Set(n.children.map((c) => c.path[c.path.length - 1]));
+    for (let i = 0; i < 3; i++) {
+      if (taken.has(i)) continue;
+      const g = mk([...n.path, i]);
+      n.children.push(g);
+      ghosts.push(g);
+    }
+    n.children.sort((a, b) => a.path[a.path.length - 1] - b.path[b.path.length - 1]);
+  }
+  // when the tree is young, fork each possible future once more
+  if (ghosts.length <= 60) {
+    for (const g of ghosts) {
+      if (g.path.length >= MAX_DEPTH - 1) continue;
+      for (let i = 0; i < 3; i++) g.children.push(mk([...g.path, i]));
+    }
+  }
 }
 
 
@@ -81,7 +126,9 @@ function layout(root: TNode, w: number, h: number) {
     const p: Placed = { node, depth, x: 0, y: 0, parent };
     placed.push(p);
     if (node.children.length === 0) {
-      p.x = leaf++;
+      const wgt = node.phantom ? 1 : 6;
+      p.x = leaf + wgt / 2;
+      leaf += wgt;
     } else {
       const kids = node.children.map((c) => place(c, depth + 1, p));
       p.x = (kids[0].x + kids[kids.length - 1].x) / 2;
@@ -93,10 +140,10 @@ function layout(root: TNode, w: number, h: number) {
   const rowH = Math.max(28, (h - TOP - BOTTOM) / MAX_DEPTH);
   const span = Math.max(100, w - PAD_L - PAD_R);
   for (const p of placed) {
-    p.x = PAD_L + ((p.x + 0.5) / leaves) * span;
+    p.x = PAD_L + (p.x / leaves) * span;
     p.y = h - BOTTOM - p.depth * rowH;
   }
-  return { placed, rowH, laneW: span / leaves };
+  return { placed, rowH, laneW: (span / leaves) * 6 };
 }
 
 function edgePath(a: Placed, b: Placed) {
@@ -141,15 +188,16 @@ export function Tree({
     return s;
   }, [myPath]);
 
-  const edges = placed.filter((p) => p.parent);
+  const phantoms = placed.filter((p) => p.node.phantom && p.parent);
+  const realPlaced = placed.filter((p) => !p.node.phantom);
+  const edges = realPlaced.filter((p) => p.parent);
+  const phantomW = laneW / 6;
   edges.sort((a, b) => Number(myKeys.has(a.node.key)) - Number(myKeys.has(b.node.key)));
   const GREEN = '#3ecf8e';
   const DIM = '#262626';
   // chunky pixel sizing, scaled to the row height and lane width
   const unit = Math.max(3, Math.min(7, rowH / 11, laneW / 6));
   const node = Math.round(unit * 2.4);
-  const stubLen = rowH * 0.5;
-  const stubDx = Math.min(laneW * 0.38, 46);
   const avatar = Math.max(20, Math.min(48, Math.floor(laneW * 0.85)));
 
   return (
@@ -171,23 +219,26 @@ export function Tree({
             grave
           </text>
 
-          {/* choices nobody has taken yet */}
-          {placed.map((p) => {
-            if (p.node.endingId || p.depth >= MAX_DEPTH) return null;
-            const taken = new Set(p.node.children.map((c) => c.path[c.path.length - 1]));
-            return [0, 1, 2]
-              .filter((i) => !taken.has(i))
-              .map((i) => (
+          {/* possible futures: every choice nobody has made yet, running to its own grave */}
+          {phantoms.map((p) => {
+            const graveY = h - BOTTOM - MAX_DEPTH * rowH;
+            const leaf = p.node.children.length === 0;
+            return (
+              <g key={p.node.key}>
                 <path
-                  key={`${p.node.key}-stub${i}`}
-                  d={`M${p.x},${p.y} Q${p.x},${p.y - stubLen * 0.6} ${p.x + (i - 1) * stubDx},${p.y - stubLen}`}
+                  d={edgePath(p.parent!, p) + (leaf ? ` L${p.x},${graveY}` : '')}
                   fill="none"
-                  stroke="#2b2b2b"
-                  strokeWidth={Math.max(2, unit * 0.6)}
-                  strokeDasharray={`${unit} ${unit * 1.2}`}
+                  stroke="#222"
+                  strokeWidth={Math.max(1.5, unit * 0.45)}
                   shapeRendering="auto"
                 />
-              ));
+                {leaf && (
+                  <g transform={`translate(${p.x},${graveY})`}>
+                    <PixelIconG name="grave" size={Math.max(6, Math.min(12, phantomW * 0.8))} color="#2c2c2c" />
+                  </g>
+                )}
+              </g>
+            );
           })}
 
           {edges.map((p) => {
@@ -210,7 +261,7 @@ export function Tree({
             );
           })}
 
-          {placed.map((p) => {
+          {realPlaced.map((p) => {
             const n = p.node;
             const mine = myKeys.has(n.key);
             const dim = dimOthers && !mine;
