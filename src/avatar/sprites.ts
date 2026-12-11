@@ -596,6 +596,35 @@ const DRAW: Record<Status, Draw> = {
     at(x, -1, 5 + t, C.blue), at(x, 12, 6 + t, C.blue);
   },
 
+  visionary(x) {
+    shadow(x);
+    const look = { ...x.look, shirt: '#18181b' };
+    drawBody(x, pal(look, { C: '#0b0b0f' }));
+    // turtleneck rolls up to the chin
+    for (let i = 3; i <= 8; i++) at(x, i, 9, '#27272a');
+    // round glasses
+    for (const ex of [2, 7]) {
+      at(x, ex, 4, '#a1a1aa'), at(x, ex + 2, 4, '#a1a1aa'), at(x, ex, 5, '#a1a1aa'), at(x, ex + 2, 5, '#a1a1aa');
+      at(x, ex + 1, 4, C.eye), at(x, ex + 1, 5, x.f === 4 ? x.look.skin[0] : C.eye);
+    }
+    at(x, 5, 4, '#a1a1aa'), at(x, 6, 4, '#a1a1aa');
+    mouths.smile(x);
+    // raised arm holding a lightbulb
+    at(x, 11, 10, '#18181b'), at(x, 12, 9, '#18181b'), at(x, 13, 8, x.look.skin[0]);
+    const bx = x.ox + 11;
+    const by = x.oy + x.dy + 1;
+    const lit = x.f !== 4;
+    x.g.art(['.yyy.', 'yywyy', 'yyyyy', '.yyy.', '.ggg.', '..g..'], bx, by, {
+      y: lit ? '#fde047' : '#a16207',
+      w: lit ? C.white : '#ca8a04',
+      g: '#a1a1aa',
+    });
+    if (lit) {
+      const r = x.f % 2 ? 3 : 4;
+      for (const [rx, ry] of [[-r + 1, -r + 1], [r + 3, -r + 1], [2, -r], [-r, 2], [r + 4, 2]]) x.g.set(bx + rx, by + ry, '#fef08a');
+    }
+  },
+
   struggling(x) {
     shadow(x);
     drawBody(x, pal(x.look));

@@ -13,6 +13,7 @@ export type Status =
   | 'silver-fox'
   | 'whale'
   | 'degen'
+  | 'visionary'
   | 'grinding'
   | 'loaded'
   | 'famous'
@@ -40,6 +41,7 @@ export const STATUSES: Status[] = [
   'silver-fox',
   'whale',
   'degen',
+  'visionary',
   'ascended',
   'ghost',
 ];
@@ -60,12 +62,14 @@ export const STATUS_INFO: Record<Status, { label: string; blurb: string; color: 
   'silver-fox': { label: 'Silver fox', blurb: 'Quarter-zip, natural wine, angel checks. Aging like a term sheet.', color: '#e4e4e7' },
   whale: { label: 'Crypto whale', blurb: 'Laser eyes, diamond hands, one tweet moves the market.', color: '#eab308' },
   degen: { label: 'Degen', blurb: '100x leverage, HODL headband, chart only goes one direction.', color: '#ef4444' },
+  visionary: { label: 'Visionary', blurb: 'Black turtleneck, one more thing, every idea is a lightbulb moment.', color: '#fde047' },
   ghost: { label: 'Ghost', blurb: 'Life over. Still haunting LinkedIn.', color: '#e0e7ff' },
   ascended: { label: 'Ascended', blurb: 'Lived the whole thing and earned a halo for it.', color: '#fde68a' },
 };
 
 /** Lane-specific looks, used when the life's top stat is running hot in that lane. */
 const FLAVOR: Partial<Record<Lane, Partial<Record<Stat, Status>>>> = {
+  founder: { clout: 'visionary' },
   crypto: { money: 'whale', chaos: 'degen' },
 };
 
