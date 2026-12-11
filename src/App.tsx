@@ -73,7 +73,7 @@ function EndingCard({ path, others }: { path: number[]; others?: number }) {
   return (
     <div className="rise pixel-box p-4 text-center">
       <div className="flex justify-center mb-3">
-        <Avatar lane={stateAt(path).lane} depth={MAX_DEPTH} size={72} />
+        <Avatar lane={stateAt(path).lane} depth={MAX_DEPTH} size={72} path={path} />
       </div>
       <div className="font-pixel text-[10px] text-zinc-500 mb-1">
         {early ? `ended at ${ageAt(path.length)}` : 'lived to the grave'} · died worth {fmtMoney(worth)}
@@ -115,7 +115,7 @@ function Graveyard({ lives, myLifeId }: { lives: LifeRow[]; myLifeId: string | n
           return (
             <li key={id} className="rise pixel-box p-2.5">
               <div className="flex items-center gap-2">
-                <Avatar lane={stateAt(ls[0].path).lane} depth={MAX_DEPTH} size={32} />
+                <Avatar lane={stateAt(ls[0].path).lane} depth={MAX_DEPTH} size={40} path={ls[0].path} />
                 <span className="text-sm flex-1">{e.title}</span>
                 <span className="font-pixel text-[10px] text-zinc-400">×{ls.length}</span>
               </div>
@@ -279,7 +279,7 @@ export default function App() {
           )}
           {!playing && (
             <div key={pathKey(focus.path)} className="rise absolute top-4 left-4 flex items-center gap-2.5 pixel-box px-2.5 py-2">
-              <Avatar lane={stateAt(focus.path.slice(0, focusShown)).lane} depth={focusShown} size={36} />
+              <Avatar lane={stateAt(focus.path.slice(0, focusShown)).lane} depth={focusShown} size={40} path={focus.path.slice(0, focusShown)} seed={focus.path.join('')} />
               <div className="font-pixel text-[10px] leading-tight">
                 <div className="text-[#3ecf8e]">{focus.initials?.trim() || (lives.length ? '???' : 'a random life')}</div>
                 <div className="text-zinc-400">

@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import type { LifeState } from './content/engine';
 import { LANE_INFO, STAGES, type Lane } from './content/types';
-import { PixelIcon } from './PixelIcon';
+import { PixelAvatar } from './avatar/PixelAvatar';
+import { statusOf, type Status } from './avatar/status';
 
 /** Money stat -> fake net worth. 0 = $50k, 10 ≈ $5M, 20 ≈ $600M, 30 ≈ $66B. */
 export function netWorth(money: number): number {
@@ -15,33 +16,19 @@ export function fmtMoney(v: number): string {
   return `$${v}`;
 }
 
-const AGE_GROUP = (depth: number) => (depth <= 1 ? 'baby' : depth <= 3 ? 'kid' : depth <= 7 ? 'adult' : 'old');
 /**
- * Pixel avatar. Drop images in public/avatars/ named `<lane>-<baby|kid|adult|old>.png`
- * or `<lane>.png` (lane: founder, faang, crypto, ai, vc, wellness, none). Falls back to emoji.
+ * Animated pixel avatar of a life (see src/avatar). Pass `path` so the avatar
+ * reflects how that life is going; without it, falls back to lane + age.
  */
-export function Avatar({ lane, depth, size = 56 }: { lane: Lane | null; depth: number; size?: number }) {
-  const key = lane ?? 'none';
-  const candidates = [`/avatars/${key}-${AGE_GROUP(depth)}.png`, `/avatars/${key}.png`];
-  const [idx, setIdx] = useState(0);
-  useEffect(() => setIdx(0), [key, AGE_GROUP(depth)]);
+export function Avatar({ lane, depth, size = 56, path, seed }: { lane: Lane | null; depth: number; size?: number; path?: number[]; seed?: string }) {
+  const status: Status = path ? statusOf(path) : depth === 0 ? 'newborn' : 'grinding';
+  const inner = size - 8 >= 32 ? Math.floor((size - 8) / 32) * 32 : size - 8;
   return (
     <div
       className="pixel-frame shrink-0 grid place-items-center bg-black"
       style={{ width: size, height: size, borderColor: lane ? LANE_INFO[lane].color : '#3ecf8e' }}
     >
-      {idx < candidates.length ? (
-        <img
-          src={candidates[idx]}
-          alt=""
-          width={size - 8}
-          height={size - 8}
-          style={{ imageRendering: 'pixelated' }}
-          onError={() => setIdx((i) => i + 1)}
-        />
-      ) : (
-        <PixelIcon name="person" size={size * 0.6} color={lane ? LANE_INFO[lane].color : '#3ecf8e'} />
-      )}
+      <PixelAvatar status={status} lane={lane} seed={seed ?? (path ? path.join('') : '')} size={inner} />
     </div>
   );
 }
