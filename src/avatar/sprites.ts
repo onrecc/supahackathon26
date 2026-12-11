@@ -1172,6 +1172,35 @@ const DRAW: Record<Status, Draw> = {
     if (x.f === 1) x.g.set(x.ox + 5, qy, '#fef9c3');
   },
 
+  'touched-grass'(x) {
+    // sitting in the grass, slow breathing
+    const sit = { ...x, oy: x.oy + 3, dy: [0, 0, 0, 1, 1][x.f] };
+    const p = pal(x.look);
+    x.g.art(TORSO, sit.ox, sit.oy + 10 + sit.dy, p);
+    x.g.art(HEAD, sit.ox, sit.oy + sit.dy, p);
+    eyes.happy(sit);
+    mouths.smile(sit);
+    blush(sit);
+    // flower in hand
+    at(sit, 11, 11, C.green), at(sit, 11, 12, C.green);
+    at(sit, 11, 10, C.gold), at(sit, 10, 10, C.pink), at(sit, 12, 10, C.pink), at(sit, 11, 9, C.pink);
+    // swaying grass covers the legs
+    const g1 = '#22c55e';
+    const g2 = '#15803d';
+    x.g.rect(0, x.oy + 18, FRAME, 4, g2);
+    for (let i = 0; i < FRAME; i += 2) {
+      const sway = (i + x.f) % 4 < 2 ? 0 : 1;
+      const h = 2 + ((i * 7) % 3);
+      for (let k = 0; k < h; k++) x.g.set(i + (k === h - 1 ? sway : 0), x.oy + 18 - k, k % 2 ? g1 : g2);
+    }
+    // butterfly
+    const bp = [[-6, 2], [-4, 0], [-2, 1], [-4, 3], [-6, 4]][x.f];
+    const bx = x.ox + bp[0];
+    const by = x.oy + bp[1];
+    if (x.f % 2) x.g.art(['k.k', '.d.'], bx, by, { k: '#f9a8d4', d: OUT });
+    else x.g.art(['kdk', 'k.k'], bx, by, { k: '#f472b6', d: OUT });
+  },
+
   pharaoh(x) {
     // treasure glints around
     const glints = [[-6, 20], [16, 18], [-4, 6], [15, 4], [-7, 12]];
