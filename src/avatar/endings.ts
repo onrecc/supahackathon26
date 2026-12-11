@@ -378,6 +378,93 @@ const EXIT_SCENES: Record<string, Scene> = {
     // presidential sash
     for (let k = 0; k < 5; k++) at(y, 3 + k, 10 + k, C.gold);
   },
+
+  // ---- ai
+  'ai-bunker'(x) {
+    // surface above, earth around, a lit concrete room below
+    x.g.rect(0, 0, FRAME_W, 2, '#22c55e');
+    x.g.rect(0, 2, FRAME_W, 5, '#78350f');
+    x.g.rect(13, 2, 6, 5, '#52525b');
+    x.g.rect(14, 1, 4, 1, '#a1a1aa');
+    x.g.rect(0, 7, FRAME_W, 25, '#44403c');
+    x.g.rect(2, 9, 28, 21, '#57534e');
+    // shelf of canned food
+    x.g.rect(22, 14, 7, 1, '#a8a29e');
+    for (let i = 0; i < 3; i++) x.g.rect(22 + i * 2, 12, 1, 2, [C.red, C.green, C.gold][i]);
+    x.g.rect(22, 20, 7, 1, '#a8a29e');
+    for (let i = 0; i < 3; i++) x.g.rect(22 + i * 2, 18, 1, 2, [C.blueD, C.red, C.green][i]);
+    const y = { ...x, ox: 6, oy: 10 };
+    drawBody(y, pal(x.look));
+    eyes.focused(y);
+    mouths.flat(y);
+    // headlamp sweeps
+    at(y, 5, 1, C.white);
+    const beam = [0, 1, 2, 1, 0][x.f];
+    for (let k = 1; k <= 5; k++) x.g.set(y.ox + 6 + k, y.oy + 1 - Math.floor((k * beam) / 3), 'rgba(254,249,195,0.5)');
+  },
+  'ai-eloped'(x) {
+    const y = { ...x, ox: 4 };
+    drawBody(y, pal(x.look));
+    eyes.happy(y);
+    mouths.smile(y);
+    blush(y);
+    // robot spouse with a heart on its screen
+    const rx = 18;
+    const ry = 12 + BOB[x.f];
+    x.g.rect(rx + 4, ry - 3, 1, 2, '#a1a1aa');
+    x.g.set(rx + 4, ry - 4, x.f % 2 ? C.pink : '#f9a8d4');
+    x.g.rect(rx, ry - 1, 9, 7, '#cbd5e1');
+    x.g.rect(rx + 1, ry, 7, 5, '#0f172a');
+    x.g.art(['k.k', 'kkk', '.k.'], rx + 3, ry + 1, { k: C.pink });
+    x.g.rect(rx + 1, ry + 6, 7, 7, '#94a3b8');
+    x.g.rect(rx + 2, ry + 13, 2, 3, '#64748b'), x.g.rect(rx + 5, ry + 13, 2, 3, '#64748b');
+    // holding hands
+    x.g.rect(y.ox + 12, y.oy + y.dy + 14, rx - (y.ox + 12), 1, x.look.skin[0]);
+    // veil and hearts
+    for (let i = 2; i <= 9; i++) at(y, i, -1, 'rgba(255,255,255,0.7)');
+    const t = x.f;
+    x.g.art(['k.k', 'kkk', '.k.'], 14, 8 - t, { k: t > 3 ? C.blush : C.pink });
+  },
+  'ai-paperclipped'(x) {
+    // the optimiser is converting the room (and you) into paperclips
+    const clip = ['sss.', 's..s', 's.ss', 's..s', 'ssss'];
+    const pile = 3 + x.f * 2;
+    for (let k = 0; k < pile; k++) {
+      const px = (k * 7 + 2) % 28;
+      const py = 26 - ((k * 3) % 8);
+      x.g.art(clip, px, py, { s: k % 2 ? '#d4d4d8' : '#a1a1aa' });
+    }
+    const metal: Look = { ...x.look, skin: ['#d4d4d8', '#a1a1aa'], hair: ['#a1a1aa', '#71717a'], shirt: '#9ca3af' };
+    const y = { ...x, oy: x.oy - 1 };
+    drawBody(y, pal(x.look));
+    // the lower half has already turned to steel
+    drawBody({ ...y, look: metal }, pal(metal));
+    const p = pal(x.look);
+    y.g.art(['...oooooo...', '..ohhhhhho..', '.ohhhhhhhHo.', '.ohhsssshHo.', '.ossssssssо.'.replace('о', 'o')], y.ox, y.oy + y.dy, p);
+    eyes.normal(y);
+    mouths.frown(y);
+    // big clip being formed in the corner
+    x.g.art(['.sssss.', 's.....s', 's.sss.s', 's.s.s.s', 's.s...s', 's.sssss'], 23, 2, { s: x.f % 2 ? C.white : '#d4d4d8' });
+  },
+  'ai-uploaded'(x) {
+    // cloud to upload into
+    x.g.art(CLOUD, 10, 1, { z: '#e0e7ff', Z: '#a5b4fc' });
+    const y = { ...x, oy: x.oy + 2 };
+    drawBody(y, pal(x.look));
+    eyes.happy(y);
+    mouths.smile(y);
+    // the top of the body dissolves into pixels that stream upward
+    const gone = 2 + x.f;
+    for (let r = 0; r < gone; r++) for (let i = 0; i < 12; i++) if ((i + r) % 2 === 0) at(y, i, r, null);
+    for (let k = 0; k < 10; k++) {
+      const px = y.ox + ((k * 5) % 12);
+      const py = y.oy - 1 - ((k * 3 + x.f * 2) % 8);
+      x.g.set(px, py, k % 3 ? '#a5b4fc' : x.look.shirt);
+    }
+    // progress bar
+    x.g.rect(3, 29, 26, 2, '#27272a');
+    x.g.rect(3, 29, 5 + x.f * 5, 2, '#818cf8');
+  },
 };
 
 function drawExit(exit: string, stat: Stat, lane: Lane | null, seed: string): Draw {
