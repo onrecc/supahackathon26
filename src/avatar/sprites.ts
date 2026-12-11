@@ -186,6 +186,16 @@ const BRAIN = [
 ];
 const MONEYBAG = ['..tt..', '.oTTo.', 'oaaaao', 'aagGaa', 'aaGgaa', 'oaaaao', '.oooo.'];
 const LOTUS = ['.oppppppppppo.', 'opppPppppPpppo', '.oooooooooooo.'];
+const WIZ_HAT = [
+  '......hH....',
+  '.....hhH....',
+  '.....hhhH...',
+  '....hhyhH...',
+  '....hhhhhH..',
+  '...hyhhhhH..',
+  '..hhhhhhyhH.',
+  'bbbbbbbbbbbb',
+];
 const BILL = ['ggggg', 'gGwGg', 'ggggg'];
 
 const mirror = (rows: string[]) => rows.map((r) => [...r].reverse().join(''));
@@ -897,6 +907,33 @@ const DRAW: Record<Status, Draw> = {
       x.g.set(i, 30, '#0369a1');
       if (crest === 0) x.g.set(i, 28, '#bae6fd');
     }
+  },
+
+  wizard(x) {
+    shadow(x);
+    drawBody(x, pal(x.look));
+    eyes.happy(x);
+    mouths.smirk(x);
+    // long white beard
+    for (let r = 7; r <= 11; r++) for (let i = 3 + Math.max(0, r - 9); i <= 8 - Math.max(0, r - 9); i++) at(x, i, r, r === 7 && (i === 5 || i === 6) ? C.eye : '#e5e7eb');
+    // pointy hat, tip sways
+    const hat = darken(x.look.shirt, 0.15);
+    const hp = { h: hat, H: darken(hat, 0.3), y: C.gold, b: darken(hat, 0.45) };
+    const rows = WIZ_HAT.map((r, i) => (i < 3 && x.f >= 2 && x.f <= 3 ? '.' + r.slice(0, -1) : r));
+    x.g.art(rows, x.ox, x.oy + x.dy - 6, hp);
+    // staff with a glowing orb
+    const sx = x.ox + 12;
+    x.g.rect(sx, x.oy + 4, 1, 25, C.brown);
+    const orb = ['#a5b4fc', '#c7d2fe', C.white, '#c7d2fe', '#a5b4fc'][x.f];
+    x.g.rect(sx - 1, x.oy + 1, 3, 3, orb);
+    x.g.set(sx, x.oy + 2, C.white);
+    at(x, 11, 13, x.look.skin[0]);
+    // floating code runes </>
+    const ry = x.oy - 2 - [0, 1, 2, 1, 0][x.f];
+    const rc = '#818cf8';
+    x.g.set(x.ox - 5, ry + 1, rc), x.g.set(x.ox - 4, ry, rc), x.g.set(x.ox - 4, ry + 2, rc);
+    x.g.set(x.ox - 3, ry + 2, rc), x.g.set(x.ox - 2, ry + 1, rc), x.g.set(x.ox - 1, ry, rc);
+    x.g.set(x.ox, ry, rc), x.g.set(x.ox + 1, ry + 1, rc), x.g.set(x.ox, ry + 2, rc);
   },
 
   struggling(x) {
