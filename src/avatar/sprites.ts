@@ -1243,6 +1243,31 @@ const DRAW: Record<Status, Draw> = {
     x.g.art(['.yy.', 'yYyy'], x.ox + 13, x.oy + 18, { y: C.gold, Y: C.goldD });
   },
 
+  viral(x) {
+    // trending chart drawing itself up and to the right
+    const pts: [number, number][] = [[0, 14], [2, 13], [3, 14], [5, 11], [6, 12], [8, 7], [9, 4], [10, 1]];
+    const shown = 3 + x.f;
+    for (let i = 0; i < Math.min(shown, pts.length); i++) {
+      const [px, py] = pts[i];
+      x.g.set(px, x.oy + py, '#fb7185');
+      x.g.set(px, x.oy + py + 1, 'rgba(251,113,133,0.35)');
+    }
+    if (shown >= pts.length) x.g.art(['.r.', 'rrr'], 9, x.oy - 1, { r: '#fb7185' });
+    shadow(x);
+    drawBody(x, pal(x.look));
+    // shocked-happy face
+    for (const ex of [3, 8]) at(x, ex, 3, x.look.hair[1]), at(x, ex, 4, C.eye), at(x, ex, 5, C.eye);
+    at(x, 5, 6, C.mouth), at(x, 6, 6, C.mouth), at(x, 5, 7, C.mouth), at(x, 6, 7, C.mouth);
+    blush(x);
+    // buzzing phone with a pulsing notification badge
+    const buzz = x.f % 2 ? 1 : 0;
+    x.g.art(['oo', 'qq', 'qq', 'oo'], x.ox + 11 + buzz, x.oy + x.dy + 10, { o: '#27272a', q: C.blue });
+    const r = [1, 2, 3, 2, 1][x.f];
+    x.g.rect(x.ox + 13 + buzz, x.oy + x.dy + 9 - r, r + 1, r + 1, C.red);
+    x.g.set(x.ox + 13 + buzz + Math.floor(r / 2), x.oy + x.dy + 9 - r + Math.floor(r / 2), C.white);
+    if (buzz) x.g.set(x.ox + 10, x.oy + x.dy + 10, C.white), x.g.set(x.ox + 14, x.oy + x.dy + 13, C.white);
+  },
+
   pharaoh(x) {
     // treasure glints around
     const glints = [[-6, 20], [16, 18], [-4, 6], [15, 4], [-7, 12]];
