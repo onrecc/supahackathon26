@@ -740,6 +740,32 @@ const DRAW: Record<Status, Draw> = {
     }
   },
 
+  cyborg(x) {
+    shadow(x);
+    drawBody(x, pal(x.look));
+    mouths.flat(x);
+    // visor with a scanning light
+    for (let i = 1; i <= 10; i++) at(x, i, 4, '#0f172a'), at(x, i, 5, '#0f172a');
+    const scan = [2, 4, 6, 8, 6][x.f];
+    at(x, scan, 4, '#67e8f9'), at(x, scan + 1, 4, '#22d3ee'), at(x, scan, 5, '#0891b2');
+    // antenna with blinking tip
+    at(x, 9, -1, '#71717a'), at(x, 9, -2, '#71717a'), at(x, 9, -3, x.f % 2 ? '#7f1d1d' : C.red);
+    // robot arm on the right
+    for (let r = 12; r <= 14; r++) at(x, 10, r, '#94a3b8'), at(x, 11, r, '#64748b');
+    at(x, 12, 15, '#94a3b8'), at(x, 10, 15, '#94a3b8');
+    at(x, 10, 13, '#22d3ee');
+    // glitch frame: rows tear sideways in cyan and magenta
+    if (x.f === 3) {
+      const y0 = x.oy + x.dy + 3;
+      for (const [dy, shift, tint] of [[0, 2, '#22d3ee'], [1, 2, '#22d3ee'], [6, -2, '#e879f9'], [9, 1, null]] as const) {
+        const row = x.g.g[y0 + dy];
+        if (!row) continue;
+        const moved = row.map((_, i) => row[(i - shift + FRAME) % FRAME]);
+        x.g.g[y0 + dy] = moved.map((c) => (c && tint && c !== OUT ? tint : c));
+      }
+    }
+  },
+
   struggling(x) {
     shadow(x);
     drawBody(x, pal(x.look));
