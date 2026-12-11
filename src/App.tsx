@@ -92,7 +92,11 @@ function EndingCard({ path, others }: { path: number[]; others?: number }) {
 function Graveyard({ lives, myLifeId }: { lives: LifeRow[]; myLifeId: string | null }) {
   const groups = useMemo(() => {
     const m = new Map<string, LifeRow[]>();
-    for (const l of lives) if (l.finished && l.ending_id) m.set(l.ending_id, [...(m.get(l.ending_id) ?? []), l]);
+    for (const l of lives) {
+      if (!l.finished) continue;
+      const id = endingOf(l.path)?.id; // recompute from path so content changes stay consistent
+      if (id) m.set(id, [...(m.get(id) ?? []), l]);
+    }
     return [...m.entries()].sort((a, b) => b[1].length - a[1].length);
   }, [lives]);
   return (
@@ -238,8 +242,9 @@ export default function App() {
     if (error) setError(error.message);
   }
 
-  const othersWithMyEnding = myLife?.ending_id
-    ? lives.filter((l) => l.finished && l.ending_id === myLife.ending_id && l.id !== myLife.id).length
+  const myEndingId = myLife?.finished ? endingOf(myLife.path)?.id : undefined;
+  const othersWithMyEnding = myEndingId
+    ? lives.filter((l) => l.finished && l.id !== myLife!.id && endingOf(l.path)?.id === myEndingId).length
     : 0;
 
   const scenePath = reveal ? reveal.atPath : path;
