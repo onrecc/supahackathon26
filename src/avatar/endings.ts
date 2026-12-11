@@ -324,6 +324,60 @@ const EXIT_SCENES: Record<string, Scene> = {
       x.g.art(['ggg', 'gyg'], cx + (t % 2), 4 + t * 3, { g: '#bbf7d0', y: C.gold });
     }
   },
+
+  // ---- crypto
+  'crypto-liquidated'(x) {
+    // red liquidation chart diving behind
+    const pts = [3, 4, 6, 5, 9, 12, 16, 22];
+    pts.forEach((py, i) => x.g.rect(i * 3 + 1, py, 3, 1, i < 4 ? '#f87171' : C.red));
+    drawBody(x, pal(x.look));
+    for (const ex of [3, 8]) at(x, ex, 4, C.white), at(x, ex, 5, C.eye);
+    mouths.frown(x);
+    // smashed piggy bank, last coin rolling away
+    x.g.art(['.kkkk.', 'kkkkkkk', 'kk.kkkk', '.k..k..'], 2, 23, { k: '#f9a8d4' });
+    x.g.set(4, 24, '#18181b'), x.g.set(5, 25, '#18181b');
+    x.g.rect(10 + x.f * 2, 26, 2, 2, C.gold);
+  },
+  'crypto-seed-phrase'(x) {
+    // landfill mounds
+    x.g.art(
+      ['......aa.........bb.............', '...aaaaaa.....bbbbbb.....cc.....', '.aaaaaaaaaa.bbbbbbbbbbb.cccccc..', 'aaaaaaaaaaaaaaabbbbbbbbbbbbccccc'],
+      0,
+      26,
+      { a: '#57534e', b: '#44403c', c: '#78716c' },
+    );
+    x.g.rect(0, 30, FRAME_W, 2, '#3f3f46');
+    drawBody(x, pal(x.look));
+    eyes.focused(x);
+    mouths.flat(x);
+    // digging: the shovel goes up and down
+    const up = [0, 2, 3, 2, 0][x.f];
+    for (let i = 0; i < 9; i++) x.g.set(x.ox + 12 + Math.floor(i / 3), x.oy + 8 + i - up, C.brown);
+    x.g.rect(x.ox + 14, x.oy + 17 - up, 3, 3, '#a1a1aa');
+    // flies + a scrap of paper with words that are almost the seed phrase
+    x.g.set(4 + x.f, 20 - (x.f % 2), '#18181b'), x.g.set(24 - x.f, 19 + (x.f % 2), '#18181b');
+    x.g.art(['wwww', 'w..w', 'wwww'], 3, 14, { w: '#e7e5e4' });
+  },
+  'crypto-rugged'(x) {
+    DRAW['rug-pulled'](x);
+  },
+  'crypto-network-state'(x) {
+    // sea around a tiny island nation
+    for (let i = 0; i < FRAME_W; i++) {
+      x.g.set(i, 28, (i + x.f * 2) % 6 < 2 ? '#7dd3fc' : '#0ea5e9');
+      x.g.rect(i, 29, 1, 3, '#0369a1');
+    }
+    x.g.art(['....yyyyyyyyyyyy....', '..yyyyyyyyyyyyyyyy..', 'yyyyyyyyyyyyyyyyyyyy'], 6, 26, { y: '#fcd34d' });
+    // flag of the new nation
+    x.g.rect(25, 9, 1, 17, '#a1a1aa');
+    x.g.art(x.f % 2 ? ['ccc.', 'cwcc', 'ccc.'] : ['cccc', 'cwc.', 'cccc'], 26, 9, { c: x.look.shirt, w: C.white });
+    const y = { ...x, oy: x.oy - 2 };
+    drawBody(y, pal(x.look));
+    eyes.happy(y);
+    mouths.grin(y);
+    // presidential sash
+    for (let k = 0; k < 5; k++) at(y, 3 + k, 10 + k, C.gold);
+  },
 };
 
 function drawExit(exit: string, stat: Stat, lane: Lane | null, seed: string): Draw {
