@@ -1,0 +1,52 @@
+@import 'tailwindcss';
+
+/* The document is tall (see .scroll-spacer) but all content is pinned in a
+   fixed full-viewport stage, so the page never visibly moves. Scroll progress
+   only drives the demo life animation. */
+html {
+  scrollbar-width: none;
+  overscroll-behavior: none;
+}
+html::-webkit-scrollbar,
+body::-webkit-scrollbar {
+  display: none;
+}
+
+body {
+  margin: 0;
+  font-family: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  background: #09090b;
+  color: #f4f4f5;
+}
+
+.stage {
+  position: fixed;
+  inset: 0;
+  height: 100dvh;
+  overflow: hidden;
+}
+
+.scroll-spacer {
+  height: 300vh;
+  pointer-events: none;
+}
+
+@keyframes pulse-ring {
+  0% { transform: scale(0.6); opacity: 0.9; }
+  100% { transform: scale(2.4); opacity: 0; }
+}
+.pulse {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: pulse-ring 1.4s ease-out infinite;
+}
+
+@keyframes rise {
+  from { transform: translateY(8px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+.rise { animation: rise 0.35s ease-out both; }
+
+.tree-link { transition: stroke-width 0.4s, stroke 0.4s; }
+
+.thin-scroll { scrollbar-width: thin; scrollbar-color: #3f3f46 transparent; overscroll-behavior: contain; }
