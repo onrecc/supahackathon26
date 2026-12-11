@@ -140,7 +140,7 @@ function secondStat(g: Grid, f: number, stat: Stat, plinthY: number) {
     // spotlight from above
     for (let y = 0; y < plinthY; y++) {
       const half = 2 + Math.floor(y / 3);
-      g.rect(16 - half, y, half * 2, 1, f % 2 ? 'rgba(255,255,255,0.05)' : 'rgba(255,255,255,0.08)');
+      g.rect(16 - half, y, half * 2, 1, f % 2 ? 'rgba(254,240,138,0.16)' : 'rgba(254,240,138,0.22)');
     }
   } else {
     // crack in the pedestal + a wisp of smoke
