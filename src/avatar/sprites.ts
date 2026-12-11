@@ -1015,6 +1015,36 @@ const DRAW: Record<Status, Draw> = {
     }
   },
 
+  'supplement-mogul'(x) {
+    shadow(x);
+    drawBody(x, pal(x.look));
+    eyes.normal(x);
+    mouths.grin(x);
+    blush(x);
+    // infomercial headset mic
+    at(x, 1, 5, '#3f3f46'), at(x, 1, 6, '#3f3f46'), at(x, 2, 7, '#3f3f46'), at(x, 3, 7, '#52525b');
+    // giant pill bottle, shaken
+    const shake = [0, -1, 0, 1, 0][x.f];
+    const bx = x.ox + 12;
+    const by = x.oy + x.dy + 6 + shake;
+    x.g.art(['.ccc.', 'wwwww', 'wllLw', 'wlLlw', 'wllLw', 'wwwww', '.www.'], bx, by, {
+      c: '#e5e7eb',
+      w: C.white,
+      l: x.look.shirt,
+      L: darken(x.look.shirt),
+    });
+    at(x, 11, 12, x.look.skin[0]);
+    // capsules hop out of the top
+    for (const [ph, dx] of [[0, -1], [2, 2], [3, 4]] as const) {
+      const t = (x.f + ph) % 5;
+      const arc = [0, -3, -4, -3, 0][t];
+      const px = bx + 2 + dx * (t / 4) * 2;
+      const py = by - 1 + arc;
+      x.g.set(Math.round(px), py, t % 2 ? C.pink : C.white);
+      x.g.set(Math.round(px) + 1, py, '#a855f7');
+    }
+  },
+
   struggling(x) {
     shadow(x);
     drawBody(x, pal(x.look));

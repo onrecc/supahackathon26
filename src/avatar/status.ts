@@ -28,6 +28,7 @@ export type Status =
   | 'anon'
   | 'gpu-baron'
   | 'spray-and-pray'
+  | 'supplement-mogul'
   | 'grinding'
   | 'loaded'
   | 'famous'
@@ -70,6 +71,7 @@ export const STATUSES: Status[] = [
   'anon',
   'gpu-baron',
   'spray-and-pray',
+  'supplement-mogul',
   'ascended',
   'ghost',
 ];
@@ -105,6 +107,7 @@ export const STATUS_INFO: Record<Status, { label: string; blurb: string; color: 
   anon: { label: 'Legendary anon', blurb: '2M followers, zero face reveals. Says gm. Moves markets.', color: '#facc15' },
   'gpu-baron': { label: 'GPU baron', blurb: 'Hoards compute like a dragon. The fans never stop. Neither does the power bill.', color: '#a3e635' },
   'spray-and-pray': { label: 'Spray & pray', blurb: '900 checks, 900 pre-revenue startups. Term sheets fly like confetti.', color: '#bbf7d0' },
+  'supplement-mogul': { label: 'Supplement mogul', blurb: '$300 a bottle, mostly vibes. Use code LONGEVITY at checkout.', color: '#f0abfc' },
   ghost: { label: 'Ghost', blurb: 'Life over. Still haunting LinkedIn.', color: '#e0e7ff' },
   ascended: { label: 'Ascended', blurb: 'Lived the whole thing and earned a halo for it.', color: '#fde68a' },
 };
@@ -116,7 +119,7 @@ const FLAVOR: Partial<Record<Lane, Partial<Record<Stat, Status>>>> = {
   crypto: { money: 'whale', clout: 'anon', chaos: 'degen' },
   ai: { money: 'gpu-baron', clout: 'galaxy-brain', chaos: 'cyborg' },
   vc: { money: 'kingmaker', clout: 'thread-lord', chaos: 'spray-and-pray' },
-  wellness: { clout: 'zen', chaos: 'biohacker' },
+  wellness: { money: 'supplement-mogul', clout: 'zen', chaos: 'biohacker' },
 };
 
 /** Status of a life at `path`. Rules are checked top to bottom; first match wins. */
