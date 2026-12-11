@@ -4,6 +4,7 @@ import { Avatar, fmtMoney, netWorth } from './Hud';
 import { ageAt, endingOf, MAX_DEPTH, sceneAt, stateAt } from './content/engine';
 import { ENDINGS } from './content/core';
 import { LANE_INFO, STAGES } from './content/types';
+import { PixelAvatar } from './avatar/PixelAvatar';
 
 /** stable pseudo-random in [0,1) from a string, so every grave keeps its spot */
 function rand(key: string, salt = 0) {
@@ -148,6 +149,7 @@ export function Graveyard({
   );
   const found = useMemo(() => new Set(dead.map((l) => endingOf(l.path, l.seed)!.id)).size, [dead]);
   const selected = dead.find((l) => l.id === selectedId) ?? null;
+  const [hoverId, setHoverId] = useState<string | null>(null);
 
   // staggered, jittered rows: reads as a churchyard, not a spreadsheet
   const [fieldRef, w] = useWidth<HTMLDivElement>();
@@ -207,6 +209,8 @@ export function Graveyard({
               <button
                 key={l.id}
                 onClick={() => onSelect(isSel ? null : l.id)}
+                onMouseEnter={() => setHoverId(l.id)}
+                onMouseLeave={() => setHoverId((h) => (h === l.id ? null : h))}
                 title={endingOf(l.path, l.seed)?.title}
                 className={`absolute flex flex-col items-center transition duration-200 ${dim ? 'opacity-25 grayscale' : ''}`}
                 style={{
@@ -217,6 +221,12 @@ export function Graveyard({
                   transformOrigin: '50% 100%',
                 }}
               >
+                {/* the ghost of this life rises out of the grave */}
+                {(isSel || hoverId === l.id) && st.endingId && (
+                  <div className="grave-ghost absolute left-1/2 bottom-full pointer-events-none">
+                    <PixelAvatar status="ghost" lane={st.lane} seed={l.path.join('')} ending={st.endingId} size={32} title={endingOf(l.path, l.seed)?.title} />
+                  </div>
+                )}
                 <div className="relative w-12 h-14">
                   <Tombstone shape={shape} selected={isSel} mine={l.id === myLifeId} lane={st.lane ? LANE_INFO[st.lane].color : '#a1a1aa'} />
                   {sh.text && (

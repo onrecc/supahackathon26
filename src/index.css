@@ -140,3 +140,11 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .glitch-fork[data-swear] .glitch-fork-swear { animation: none; text-shadow: none; }
 }
+
+/* graveyard: an ending portrait floats up out of the grave */
+.grave-ghost { transform: translate(-50%, 0); animation: grave-ghost-rise 0.35s ease-out both; }
+@keyframes grave-ghost-rise {
+  from { opacity: 0; transform: translate(-50%, 10px); }
+  to { opacity: 0.95; transform: translate(-50%, 0); }
+}
+@media (prefers-reduced-motion: reduce) { .grave-ghost { animation: none; opacity: 0.95; } }
