@@ -118,3 +118,25 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .pixel-avatar { animation: none; }
 }
+
+/* "Fork" → "F*ck" censor-glitch (see GlitchFork.tsx). Both words share one
+   grid cell so the heading never reflows. */
+.glitch-fork { display: inline-grid; }
+.glitch-fork-word { grid-area: 1 / 1; }
+.glitch-fork-swear { visibility: hidden; }
+.glitch-fork[data-swear] .glitch-fork-word:first-child { visibility: hidden; }
+.glitch-fork[data-swear] .glitch-fork-swear {
+  visibility: visible;
+  color: #fff;
+  text-shadow: -3px 0 #ff3b6b, 3px 0 #3ecf8e;
+  /* A few jittery frames, then it sits still and readable. */
+  animation: glitch-jitter 70ms steps(2) 3;
+}
+@keyframes glitch-jitter {
+  0% { transform: translate(-3px, 1px); clip-path: inset(0 0 18% 0); }
+  50% { transform: translate(3px, -1px); clip-path: inset(12% 0 0 0); }
+  100% { transform: none; clip-path: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .glitch-fork[data-swear] .glitch-fork-swear { animation: none; text-shadow: none; }
+}

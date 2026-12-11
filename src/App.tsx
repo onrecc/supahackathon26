@@ -4,6 +4,7 @@ import { isLiving, useLives } from './useLives';
 import { Tree } from './Tree';
 import { Avatar, Hud, fmtMoney, netWorth } from './Hud';
 import { PixelIcon } from './PixelIcon';
+import { GlitchFork } from './GlitchFork';
 import { ageAt, endingOf, MAX_DEPTH, pathKey, sceneAt, stateAt } from './content/engine';
 import { ENDING_BY_ID, ENDINGS } from './content/core';
 import { LANE_INFO, STAGES } from './content/types';
@@ -255,9 +256,9 @@ export default function App() {
 
   return (
     <>
-      <div className="stage flex flex-col md:grid md:grid-cols-2">
-        {/* left half: live git tree */}
-        <section className="relative h-[46dvh] md:h-auto min-h-0 border-b-2 md:border-b-0 md:border-r-2 border-[#2e2e2e] bg-[#0c0c0c]">
+      <div className="stage flex flex-col md:grid md:grid-cols-[3fr_2fr]">
+        {/* left 60%: live git tree */}
+        <section className="relative h-[55dvh] md:h-auto min-h-0 border-b-2 md:border-b-0 md:border-r-2 border-[#2e2e2e] bg-[#0c0c0c]">
           {playing && (
             <div className="absolute top-3 left-3 z-10 flex gap-1">
               <button onClick={() => setTab('tree')} className={`tab ${tab === 'tree' ? 'tab-on' : ''}`}>
@@ -278,7 +279,7 @@ export default function App() {
             </div>
           )}
           {!playing && (
-            <div key={pathKey(focus.path)} className="rise absolute top-4 left-4 flex items-center gap-2.5 pixel-box px-2.5 py-2">
+            <div key={pathKey(focus.path)} className="rise absolute bottom-3 right-3 flex items-center gap-2.5 pixel-box px-2.5 py-2">
               <Avatar lane={stateAt(focus.path.slice(0, focusShown)).lane} depth={focusShown} size={40} path={focus.path.slice(0, focusShown)} seed={focus.path.join('')} />
               <div className="font-pixel text-[10px] leading-tight">
                 <div className="text-[#3ecf8e]">{focus.initials?.trim() || (lives.length ? '???' : 'a random life')}</div>
@@ -297,9 +298,9 @@ export default function App() {
               <div className="space-y-6">
                 <div>
                   <h1 className="font-pixel text-5xl md:text-7xl leading-[0.95] text-white">
-                    Fork your <span className="text-[#3ecf8e]">life.</span>
+                    <GlitchFork /> my <span className="text-[#3ecf8e]">life.</span>
                   </h1>
-                  <p className="mt-4 text-zinc-400 md:text-lg">Ten choices from crib to grave.</p>
+                  <p className="mt-4 text-zinc-400 md:text-lg">Choices from crib to grave.</p>
                 </div>
                 <button onClick={startLife} disabled={busy} className="btn-pixel w-full py-3.5 text-sm">
                   {busy ? 'being born…' : 'start playing'}

@@ -1,6 +1,6 @@
-import { BIRTH, ENDING_BY_ID, laneEnding } from './core';
-import type { Ending, Lane, Scene, Stat } from './types';
-import { STAGES } from './types';
+import { BIRTH, ENDING_BY_ID, exitEndingId, fullEndingId } from './core';
+import type { Ending, Lane, Ordering, Scene, Stat, Tier } from './types';
+import { LANES, STAGES } from './types';
 import { founder } from './lanes/founder';
 import { faang } from './lanes/faang';
 import { crypto } from './lanes/crypto';
@@ -12,6 +12,12 @@ const SCENES: Record<Lane, Scene[][]> = { founder, faang, crypto, ai, vc, wellne
 
 export const MAX_DEPTH = STAGES.length; // 10 choices
 
+/** The lane you hold after this many choices is your "lane at 26" (after The big bet). */
+export const MID_CHOICES = 6;
+
+/** A full life is tier 'hi' when its top stat reaches this. */
+export const TIER_AT = 14;
+
 export interface LifeState {
   lane: Lane | null;
   money: number;
@@ -19,6 +25,10 @@ export interface LifeState {
   chaos: number;
   /** set when the life is over */
   endingId: string | null;
+  /** lane held at age 26, once reached */
+  midLane: Lane | null;
+  /** every lane this life has been in, in order of first visit */
+  visited: Lane[];
 }
 
 function hash(s: string): number {
@@ -43,35 +53,64 @@ export function sceneAt(path: number[], state?: LifeState): Scene | null {
   return variants[hash(pathKey(path)) % variants.length];
 }
 
-function dominantStat(s: LifeState): Stat {
+/** Stats from highest to lowest; ties keep the order money, clout, chaos. */
+function rankStats(s: LifeState): Stat[] {
   const stats: [Stat, number][] = [
     ['money', s.money],
     ['clout', s.clout],
     ['chaos', s.chaos],
   ];
   stats.sort((a, b) => b[1] - a[1]);
-  return stats[0][0];
+  return stats.map((x) => x[0]);
+}
+
+const dominantStat = (s: LifeState): Stat => rankStats(s)[0];
+
+/** Secret endings, checked in order when a life reaches the end. Ids match SECRETS in core.ts. */
+const SECRET_RULES: [string, (s: LifeState, path: number[]) => boolean][] = [
+  ['secret-first-option', (_, p) => p.every((c) => c === 0)],
+  ['secret-middle-option', (_, p) => p.every((c) => c === 1)],
+  ['secret-last-option', (_, p) => p.every((c) => c === 2)],
+  ['secret-six-lives', (s) => s.visited.length >= LANES.length],
+  ['secret-net-zero', (s) => s.money === 0 && s.clout === 0],
+  ['secret-had-it-all', (s) => s.money >= 16 && s.clout >= 16 && s.chaos <= 4],
+  ['secret-entropy', (s) => s.chaos >= 24],
+  ['secret-deep-red', (s) => s.money < 0 && s.clout < 0],
+];
+
+function finalEnding(s: LifeState, path: number[]): string {
+  for (const [id, rule] of SECRET_RULES) if (rule(s, path)) return id;
+  const [first, second] = rankStats(s);
+  const ordering = `${first}-${second}` as Ordering;
+  const tier: Tier = s[first] >= TIER_AT ? 'hi' : 'lo';
+  const lane = s.lane!;
+  return fullEndingId(lane, s.midLane ?? lane, ordering, tier);
 }
 
 /** Replays a path and returns the resulting life state. */
 export function stateAt(path: number[]): LifeState {
-  const s: LifeState = { lane: null, money: 0, clout: 0, chaos: 0, endingId: null };
+  const s: LifeState = { lane: null, money: 0, clout: 0, chaos: 0, endingId: null, midLane: null, visited: [] };
   for (let i = 0; i < path.length; i++) {
     const scene = sceneAt(path.slice(0, i), s);
     if (!scene) break;
     const opt = scene.options[path[i]];
     if (!opt) break;
     if (opt.lane) s.lane = opt.lane;
+    if (s.lane && !s.visited.includes(s.lane)) s.visited.push(s.lane);
     s.money += opt.money ?? 0;
     s.clout += opt.clout ?? 0;
     s.chaos += opt.chaos ?? 0;
-    if (opt.end && ENDING_BY_ID[opt.end]) {
-      s.endingId = opt.end;
-      break;
+    if (i + 1 === MID_CHOICES) s.midLane = s.lane;
+    if (opt.end) {
+      const id = ENDING_BY_ID[opt.end] ? opt.end : exitEndingId(opt.end, dominantStat(s));
+      if (ENDING_BY_ID[id]) {
+        s.endingId = id;
+        break;
+      }
     }
   }
   if (!s.endingId && path.length >= MAX_DEPTH && s.lane) {
-    s.endingId = laneEnding(s.lane, dominantStat(s));
+    s.endingId = finalEnding(s, path);
   }
   return s;
 }

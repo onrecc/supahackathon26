@@ -1,4 +1,11 @@
-import type { Ending, Lane, Scene, Stat } from './types';
+import type { Ending, EndingText, Lane, LaneEndings, Ordering, Scene, Stat, Tier } from './types';
+import { LANES, ORDERINGS, STATS, TIERS } from './types';
+import { founderEndings } from './endings/founder';
+import { faangEndings } from './endings/faang';
+import { cryptoEndings } from './endings/crypto';
+import { aiEndings } from './endings/ai';
+import { vcEndings } from './endings/vc';
+import { wellnessEndings } from './endings/wellness';
 
 /** Stage 0: birth. Picks your starting lane. */
 export const BIRTH: Scene[] = [
@@ -20,45 +27,54 @@ export const BIRTH: Scene[] = [
   },
 ];
 
-/** Ending for a full life: `${lane}-${dominant stat}`, plus early-ending ids used by lane scenes. */
-export const ENDINGS: Ending[] = [
-  // founder
-  { id: 'founder-money', emoji: '🛥️', title: 'Exited for $2B', epitaph: 'Bought a superyacht. Gets seasick. Named it "Product-Market Fit".' },
-  { id: 'founder-clout', emoji: '🎤', title: 'Keynote immortal', epitaph: 'Gave 400 talks about failure. Never failed again because never built again.' },
-  { id: 'founder-chaos', emoji: '🔥', title: 'Serial founder, 14 pivots', epitaph: 'Final startup: Uber for pivots. Pivoted at the funeral.' },
-  // faang
-  { id: 'faang-money', emoji: '💰', title: 'RSU dragon', epitaph: 'Vested forever. Died on a 4-year cliff, fully vested, never shipped.' },
-  { id: 'faang-clout', emoji: '🪜', title: 'Distinguished Engineer', epitaph: 'Reached L9. Nobody knew what you did. Everyone was afraid to ask.' },
-  { id: 'faang-chaos', emoji: '🌀', title: 'Survived 37 reorgs', epitaph: 'Reported to 41 managers. Your gravestone has a new skip-level.' },
-  // crypto
-  { id: 'crypto-money', emoji: '🌙', title: 'Actually made it', epitaph: 'Sold the top by accident. Still tells people "it was skill".' },
-  { id: 'crypto-clout', emoji: '🐸', title: 'Legendary anon', epitaph: '2M followers. Nobody knows your face. Your obituary is a JPEG.' },
-  { id: 'crypto-chaos', emoji: '🎰', title: 'Down 99.9%, still bullish', epitaph: 'Last words: "few understand." Correct.' },
-  // ai
-  { id: 'ai-money', emoji: '🤖', title: 'Sold the AGI wrapper', epitaph: 'Your startup was a system prompt. It sold for $900M. You told no one.' },
-  { id: 'ai-clout', emoji: '📜', title: 'Paper got 100k citations', epitaph: 'Title: "Attention Is All You Needed". Hosted every AI podcast twice.' },
-  { id: 'ai-chaos', emoji: '🧠', title: 'Uploaded yourself', epitaph: 'Consciousness now runs in the cloud. Forgot to renew the AWS bill.' },
-  // vc
-  { id: 'vc-money', emoji: '🦄', title: 'Returned the fund 40x', epitaph: 'One lucky check into a dog-walking app. Explained it as "thesis-driven".' },
-  { id: 'vc-clout', emoji: '🧵', title: 'Thread lord', epitaph: 'Wrote 12,000 threads. Your eulogy is a thread. 1/97.' },
-  { id: 'vc-chaos', emoji: '🎲', title: 'Spray and pray legend', epitaph: 'Invested in 900 startups. All 900 still "pre-revenue".' },
-  // wellness
-  { id: 'wellness-money', emoji: '🧴', title: 'Longevity empire', epitaph: 'Sold $300 supplements to billionaires. Lived to 104 out of spite.' },
-  { id: 'wellness-clout', emoji: '🎙️', title: 'Top-10 podcast host', epitaph: 'Episode 2,000: "Is sleep a scam?" You never found out.' },
-  { id: 'wellness-chaos', emoji: '🧊', title: 'Biohacked too hard', epitaph: 'Replaced blood with matcha. Doctors baffled. Vibes immaculate.' },
-  // early endings
-  { id: 'burnout-bali', emoji: '🌴', title: 'Burned out to Bali', epitaph: 'Now sells a $2k course on "escaping the 9-to-5". It is your only job.' },
-  { id: 'acquihired-into-oblivion', emoji: '🕳️', title: 'Acqui-hired into oblivion', epitaph: 'Your product was sunset in 3 days. You were sunset in 3 years.' },
-  { id: 'reorg-limbo', emoji: '📋', title: 'Lost in reorg limbo', epitaph: 'Still waiting for your new manager. Badge still works. Somehow.' },
-  { id: 'rugged', emoji: '🧯', title: 'Rugged', epitaph: 'Now a barista who explains Bitcoin to every customer. Tips in USDC.' },
-  { id: 'lost-seed-phrase', emoji: '🔑', title: 'Lost the seed phrase', epitaph: 'Worth $40M somewhere. Spent your life digging through a landfill in Wales.' },
-  { id: 'paperclipped', emoji: '📎', title: 'Paperclipped', epitaph: 'Your agent optimized your life. You are now 4 tons of paperclips.' },
-  { id: 'lp-revolt', emoji: '📉', title: 'LPs revolted', epitaph: 'Your fund now invests exclusively in your own podcast.' },
-  { id: 'cold-plunge-forever', emoji: '🥶', title: 'Never left the cold plunge', epitaph: 'Cryogenically preserved by accident. Will be thawed for Series B.' },
+export const LANE_ENDINGS: Record<Lane, LaneEndings> = {
+  founder: founderEndings,
+  faang: faangEndings,
+  crypto: cryptoEndings,
+  ai: aiEndings,
+  vc: vcEndings,
+  wellness: wellnessEndings,
+};
+
+/** Full-life ending id: final lane, lane at 26, stat ordering, tier. */
+export const fullEndingId = (lane: Lane, midLane: Lane, ordering: Ordering, tier: Tier) =>
+  `${lane}.${midLane}.${ordering}.${tier}`;
+
+/** Early-exit ending id: the exit plus the dominant stat when you left. */
+export const exitEndingId = (exit: string, stat: Stat) => `${exit}-${stat}`;
+
+/**
+ * Secret endings: hidden rules checked when a life reaches the end, before the lane
+ * endings. The rules live in engine.ts (SECRET_RULES), in the same order as here.
+ */
+export const SECRETS: (EndingText & { id: string })[] = [
+  { id: 'secret-first-option', emoji: '1️⃣', title: 'Took the first offer. Every time.', epitaph: 'Never scrolled past the first option in 60 years. Terms and conditions: accepted.' },
+  { id: 'secret-middle-option', emoji: '⚖️', title: 'Middle child of destiny', epitaph: 'Picked the middle option ten times in a row. Life responded by being exactly fine.' },
+  { id: 'secret-last-option', emoji: '🔚', title: 'Always read to the end', epitaph: 'Picked the last option every single time. Contrarian to the bone, and to the tombstone.' },
+  { id: 'secret-six-lives', emoji: '🎴', title: 'Lived six lives in one', epitaph: 'Founder, employee, degen, researcher, investor, guru. Your LinkedIn needed a second page.' },
+  { id: 'secret-net-zero', emoji: '0️⃣', title: 'Net zero', epitaph: 'Sixty years of hustle. Money: zero. Clout: zero. The universe balanced its books on you.' },
+  { id: 'secret-had-it-all', emoji: '👑', title: 'Actually had it all', epitaph: 'Rich, famous, and calm. Scientists studied your brain. It was just naps.' },
+  { id: 'secret-entropy', emoji: '🌪️', title: 'Agent of pure entropy', epitaph: 'Every choice made things weirder. Physicists now measure disorder in units named after you.' },
+  { id: 'secret-deep-red', emoji: '🩸', title: 'Negative in every column', epitaph: 'Broke and unknown, but with a perfect streak of bad calls. Honestly a kind of genius.' },
 ];
 
-export const ENDING_BY_ID: Record<string, Ending> = Object.fromEntries(ENDINGS.map((e) => [e.id, e]));
-
-export function laneEnding(lane: Lane, stat: Stat): string {
-  return `${lane}-${stat}`;
+function build(): Ending[] {
+  const out: Ending[] = [];
+  for (const lane of LANES) {
+    const le = LANE_ENDINGS[lane];
+    for (const [exit, byStat] of Object.entries(le.exits)) {
+      for (const st of STATS) out.push({ ...byStat[st], id: exitEndingId(exit, st), kind: 'early', lane });
+    }
+    for (const mid of LANES) {
+      for (const o of ORDERINGS) {
+        for (const t of TIERS) out.push({ ...le.full[mid][o][t], id: fullEndingId(lane, mid, o, t), kind: 'full', lane });
+      }
+    }
+  }
+  for (const s of SECRETS) out.push({ ...s, kind: 'secret' });
+  return out;
 }
+
+export const ENDINGS: Ending[] = build();
+
+export const ENDING_BY_ID: Record<string, Ending> = Object.fromEntries(ENDINGS.map((e) => [e.id, e]));
