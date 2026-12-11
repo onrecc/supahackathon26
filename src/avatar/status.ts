@@ -39,6 +39,7 @@ export type Status =
   | 'broke'
   | 'pharaoh'
   | 'zombie'
+  | 'skeleton'
   | 'ghost'
   | 'ascended';
 
@@ -77,6 +78,7 @@ export const STATUSES: Status[] = [
   'ascended',
   'pharaoh',
   'zombie',
+  'skeleton',
   'ghost',
 ];
 
@@ -114,6 +116,7 @@ export const STATUS_INFO: Record<Status, { label: string; blurb: string; color: 
   'supplement-mogul': { label: 'Supplement mogul', blurb: '$300 a bottle, mostly vibes. Use code LONGEVITY at checkout.', color: '#f0abfc' },
   pharaoh: { label: 'Pharaoh', blurb: 'Died obscenely rich. Buried with the yacht, the RSUs and a crypto wallet.', color: '#fbbf24' },
   zombie: { label: 'Undead', blurb: 'Died in chaos, kept shipping anyway. Still replies to Slack.', color: '#86efac' },
+  skeleton: { label: 'Bare bones', blurb: 'Ended early with nothing in the bank. Still rattling about the pivot that almost worked.', color: '#e7e5e4' },
   ghost: { label: 'Ghost', blurb: 'Life over. Still haunting LinkedIn.', color: '#e0e7ff' },
   ascended: { label: 'Ascended', blurb: 'Lived the whole thing and earned a halo for it.', color: '#fde68a' },
 };
@@ -140,6 +143,7 @@ export function statusOf(path: number[], state: LifeState = stateAt(path)): Stat
     if (d >= MAX_DEPTH && dm + dc >= 2.1) return 'ascended';
     if (dm >= 1.1 && dm >= dc && dm >= dx) return 'pharaoh';
     if (dx >= 1.1 && dx >= dm && dx >= dc) return 'zombie';
+    if (d < MAX_DEPTH && dm + dc < 1.3) return 'skeleton';
     return 'ghost';
   }
   if (d === 1) return 'kid';

@@ -1134,6 +1134,34 @@ const DRAW: Record<Status, Draw> = {
     x.g.set(z.ox + fp[0] + (x.f % 2 ? 1 : -1), z.oy + fp[1] - 1, 'rgba(226,232,240,0.7)');
   },
 
+  skeleton(x) {
+    shadow(x);
+    const bone = '#e7e5e4';
+    const boneD = '#a8a29e';
+    const dark = '#1c1917';
+    const p = pal(x.look, { s: bone, S: boneD, h: bone, H: boneD, c: dark, C: dark, p: dark, P: dark, f: bone });
+    // skull rattles a pixel sideways while the jaw chatters
+    const rattle = [0, 1, 0, -1, 0][x.f];
+    x.g.art(LEGS, x.ox, x.oy + 16, p);
+    x.g.art(TORSO, x.ox, x.oy + 10 + x.dy, p);
+    x.g.art(HEAD, x.ox + rattle, x.oy + x.dy, p);
+    const sk = { ...x, ox: x.ox + rattle };
+    for (const ex of [2, 7]) at(sk, ex, 4, dark), at(sk, ex + 1, 4, dark), at(sk, ex, 5, dark), at(sk, ex + 1, 5, dark);
+    at(sk, 5, 6, dark), at(sk, 6, 6, dark);
+    const open = x.f % 2;
+    for (let i = 3; i <= 8; i++) at(sk, i, 7 + open, i % 2 ? dark : bone);
+    if (open) for (let i = 3; i <= 8; i++) at(sk, i, 7, dark);
+    // ribs and spine
+    for (const r of [11, 13]) for (let i = 3; i <= 8; i++) at(x, i, r, bone);
+    for (let r = 10; r <= 15; r++) at(x, 5, r, bone), at(x, 6, r, r % 2 ? boneD : bone);
+    // bony arms and hands
+    for (let r = 12; r <= 14; r++) at(x, 1, r, bone), at(x, 10, r, bone);
+    at(x, 1, 11, dark), at(x, 10, 11, dark);
+    // legs: thin bones
+    x.g.rect(x.ox + 3, x.oy + 16, 2, 2, dark), x.g.rect(x.ox + 7, x.oy + 16, 2, 2, dark);
+    x.g.rect(x.ox + 4, x.oy + 16, 1, 2, bone), x.g.rect(x.ox + 7, x.oy + 16, 1, 2, bone);
+  },
+
   ghost(x) {
     const fl = FLOAT[x.f];
     shadow(x, [8, 7, 6, 7, 8][x.f]);
