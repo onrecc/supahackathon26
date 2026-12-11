@@ -50,12 +50,12 @@ export const exitEndingId = (exit: string, stat: Stat) => `${exit}-${stat}`;
 export const SECRETS: (EndingText & { id: string })[] = [
   { id: 'secret-first-option', emoji: '1️⃣', title: 'Took the first offer. Every time.', epitaph: 'Never scrolled past the first option in 60 years. Terms and conditions: accepted.' },
   { id: 'secret-middle-option', emoji: '⚖️', title: 'Middle child of destiny', epitaph: 'Picked the middle option ten times in a row. Life responded by being exactly fine.' },
-  { id: 'secret-last-option', emoji: '🔚', title: 'Always read to the end', epitaph: 'Picked the last option every single time. Contrarian to the bone, and to the tombstone.' },
+  { id: 'secret-last-option', emoji: '🔚', title: 'Always read to the end', epitaph: 'Picked the last option nine times out of ten. The tenth was a misclick. Contrarian to the tombstone.' },
   { id: 'secret-six-lives', emoji: '🎴', title: 'Lived six lives in one', epitaph: 'Founder, employee, degen, researcher, investor, guru. Your LinkedIn needed a second page.' },
-  { id: 'secret-net-zero', emoji: '0️⃣', title: 'Net zero', epitaph: 'Sixty years of hustle. Money: zero. Clout: zero. The universe balanced its books on you.' },
+  { id: 'secret-net-zero', emoji: '0️⃣', title: 'Net zero', epitaph: 'Sixty years of hustle. Barely a dollar, barely a follower. The universe balanced its books on you.' },
   { id: 'secret-had-it-all', emoji: '👑', title: 'Actually had it all', epitaph: 'Rich, famous, and calm. Scientists studied your brain. It was just naps.' },
   { id: 'secret-entropy', emoji: '🌪️', title: 'Agent of pure entropy', epitaph: 'Every choice made things weirder. Physicists now measure disorder in units named after you.' },
-  { id: 'secret-deep-red', emoji: '🩸', title: 'Negative in every column', epitaph: 'Broke and unknown, but with a perfect streak of bad calls. Honestly a kind of genius.' },
+  { id: 'secret-deep-red', emoji: '🩸', title: 'Died owing everyone money', epitaph: 'Sixty years in tech, net negative. The estate sale was mostly unpaid invoices and one signed vest.' },
 ];
 
 function build(): Ending[] {

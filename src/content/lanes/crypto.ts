@@ -98,8 +98,8 @@ export const crypto: Scene[][] = [
       prompt: 'Your tuition money lands: $14,000. Frog, the anon dev with the sunglasses avatar, DMs you: "ser. 50x long. trust".',
       options: [
         { text: 'Pay tuition. Boring. Correct', money: 2, clout: -1 },
-        { text: 'Ask Frog to mentor you. He says "ngmi" but yes', clout: 2, chaos: 1 },
-        { text: 'Put all $14,000 on a 50x long. Screenshot it', end: 'crypto-liquidated', chaos: 2, clout: 1 },
+        { text: 'Ask Frog to mentor you. He says "ngmi" but yes', clout: 3 },
+        { text: 'Put all $14,000 on a 50x long. Screenshot it', chaos: 3, clout: 1, money: -2 },
       ],
     },
     {

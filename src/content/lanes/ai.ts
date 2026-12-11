@@ -187,7 +187,7 @@ export const ai: Scene[][] = [
       prompt: 'Your benchmark score went up 0.3%. In AI that is a $2B valuation. Investors are camping outside your apartment.',
       options: [
         { text: 'Raise $2B, rent more GPUs', money: 3, chaos: 1 },
-        { text: 'Admit you trained on the test set', clout: 2, chaos: 2, money: -1 },
+        { text: 'Admit you trained on the test set', clout: 3, chaos: 1, money: -1 },
         { text: 'Become the investor instead', money: 2, clout: 1, lane: 'vc' },
       ],
     },
@@ -221,7 +221,7 @@ export const ai: Scene[][] = [
     {
       prompt: 'Big Tech offers to "acqui-hire" your AI lab. They want your team, not your product. Mostly your GPUs.',
       options: [
-        { text: 'Take the money, join as VP of Vibes', money: 3, lane: 'faang' },
+        { text: 'Take the money, join as VP of Vibes', money: 2, clout: 1, lane: 'faang' },
         { text: 'Refuse. Open-source everything.', clout: 3, money: -1 },
         { text: 'Counter-offer: you acquire them', chaos: 3, clout: 1 },
       ],
@@ -229,7 +229,7 @@ export const ai: Scene[][] = [
     {
       prompt: 'You and Dr. Okonkwo testify before Congress about AI risk. A senator asks if the AI can fix his printer.',
       options: [
-        { text: 'Fix the printer live. Become a legend.', clout: 3 },
+        { text: 'Fix the printer live. Big Tech hires you on the spot.', clout: 3, money: 1, lane: 'faang' },
         { text: 'Join Okonkwo\'s dramatic doom monologue', clout: 1, chaos: 2 },
         { text: 'Lobby for rules only you can follow', money: 3, chaos: 1 },
       ],

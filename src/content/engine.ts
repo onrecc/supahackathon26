@@ -16,7 +16,7 @@ export const MAX_DEPTH = STAGES.length; // 10 choices
 export const MID_CHOICES = 6;
 
 /** A full life is tier 'hi' when its top stat reaches this. */
-export const TIER_AT = 14;
+export const TIER_AT = 13;
 
 export interface LifeState {
   lane: Lane | null;
@@ -70,12 +70,12 @@ const dominantStat = (s: LifeState): Stat => rankStats(s)[0];
 const SECRET_RULES: [string, (s: LifeState, path: number[]) => boolean][] = [
   ['secret-first-option', (_, p) => p.every((c) => c === 0)],
   ['secret-middle-option', (_, p) => p.every((c) => c === 1)],
-  ['secret-last-option', (_, p) => p.every((c) => c === 2)],
+  ['secret-last-option', (_, p) => p.filter((c) => c === 2).length >= 9],
   ['secret-six-lives', (s) => s.visited.length >= LANES.length],
-  ['secret-net-zero', (s) => s.money === 0 && s.clout === 0],
-  ['secret-had-it-all', (s) => s.money >= 16 && s.clout >= 16 && s.chaos <= 4],
-  ['secret-entropy', (s) => s.chaos >= 24],
-  ['secret-deep-red', (s) => s.money < 0 && s.clout < 0],
+  ['secret-net-zero', (s) => s.money + s.clout <= 6],
+  ['secret-had-it-all', (s) => s.money >= 13 && s.clout >= 13 && s.chaos <= 6],
+  ['secret-entropy', (s) => s.chaos - Math.max(s.money, s.clout) >= 12],
+  ['secret-deep-red', (s) => s.money <= -2],
 ];
 
 function finalEnding(s: LifeState, path: number[]): string {

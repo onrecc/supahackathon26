@@ -107,7 +107,7 @@ export const founder: Scene[][] = [
       options: [
         { text: '"That college is a scam." Take the $100k.', money: 3, chaos: 1 },
         { text: '"That I\'m the next big thing." Go viral.', clout: 2, chaos: 1 },
-        { text: '"I can\'t say. We\'re in stealth."', end: 'founder-stealth', clout: 1, chaos: 1 },
+        { text: '"I can\'t say. We\'re in stealth."', clout: 2, chaos: 1 },
       ],
     },
   ],
@@ -212,7 +212,7 @@ export const founder: Scene[][] = [
       options: [
         { text: 'Cut 40% of staff via a Loom from your car', money: 3, clout: -1 },
         { text: 'Pivot to blockchain. Again. Somehow.', lane: 'crypto', chaos: 2, money: 1 },
-        { text: 'Run the company from a Bali beach hut', end: 'founder-bali', chaos: 2, clout: 1 },
+        { text: 'Run the company from a Bali beach hut', chaos: 3, clout: 1, money: -1 },
       ],
     },
   ],

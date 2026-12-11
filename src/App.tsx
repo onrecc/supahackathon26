@@ -314,6 +314,10 @@ export default function App() {
                     <PixelIcon name="grave" size={10} color="#71717a" />
                     {plural(dead, 'grave', 'graves')}
                   </span>
+                  <span className="flex items-center gap-1.5">
+                    <PixelIcon name="fork" size={10} color="#71717a" />
+                    {ENDINGS.length} endings
+                  </span>
                 </div>
               </div>
             )}

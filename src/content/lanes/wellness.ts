@@ -247,7 +247,7 @@ export const wellness: Scene[][] = [
       options: [
         { text: 'Sell your "practice" to his acquirer for $40M', money: 3, clout: -1 },
         { text: 'Give a toast that roasts him for 20 minutes', clout: 3, chaos: 1, money: -1 },
-        { text: 'Launch $BODHI, a coin that bets against him', lane: 'crypto', chaos: 2, money: 1 },
+        { text: 'Launch $BODHI, a coin that bets against him', lane: 'crypto', clout: 2, money: 1 },
       ],
     },
   ],

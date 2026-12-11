@@ -177,7 +177,7 @@ export const faang: Scene[][] = [
       options: [
         { text: 'Interview everywhere. Land on Ads.', money: 3 },
         { text: 'Join the AI org. Retitle yourself "Applied"', clout: 2, chaos: 1, lane: 'ai' },
-        { text: 'Do nothing. Wait for Deb to sort it out.', chaos: 2, money: 1, end: 'faang-reorg-limbo' },
+        { text: 'Do nothing. Wait for Deb to sort it out.', chaos: 2, money: 1 },
       ],
     },
   ],
