@@ -866,6 +866,39 @@ const DRAW: Record<Status, Draw> = {
     x.g.set(tx + 15, ty, x.f % 2 ? '#22d3ee' : '#a5f3fc');
   },
 
+  exited(x) {
+    const bob = [0, 0, 1, 1, 0][x.f];
+    const y = { ...x, oy: x.oy - 1 + bob, dy: 0 };
+    const p = pal(x.look);
+    x.g.art(TORSO, y.ox, y.oy + 10, p);
+    x.g.art(HEAD, y.ox, y.oy, p);
+    // captain's hat
+    for (let i = 2; i <= 9; i++) at(y, i, 0, C.white), at(y, i, 1, C.white);
+    for (let i = 1; i <= 10; i++) at(y, i, 2, '#1e293b');
+    at(y, 5, 1, C.gold), at(y, 6, 1, C.gold);
+    eyes.shades(y);
+    mouths.smile(y);
+    // little yacht hull
+    const hx = x.ox - 4;
+    const hy = y.oy + 15;
+    x.g.art(
+      ['ssssssssssssssssssss', 'oHHHHHHHHHHHHHHHHHHo', '.oHHHHwwHHHHwwHHHHo.', '..oHHHHHHHHHHHHHHo..', '...oooooooooooooo...'],
+      hx,
+      hy,
+      { s: '#e2e8f0', H: C.white, w: x.look.shirt, o: '#475569' },
+    );
+    // flag
+    x.g.rect(hx + 18, hy - 7, 1, 7, '#475569');
+    x.g.art(x.f % 2 ? ['ff.', 'fff'] : ['fff', 'ff.'], hx + 19, hy - 7, { f: x.look.shirt });
+    // waves scroll under the boat
+    for (let i = 0; i < FRAME; i++) {
+      const crest = (i + x.f * 2) % 6;
+      x.g.set(i, 29, crest < 2 ? '#7dd3fc' : '#0ea5e9');
+      x.g.set(i, 30, '#0369a1');
+      if (crest === 0) x.g.set(i, 28, '#bae6fd');
+    }
+  },
+
   struggling(x) {
     shadow(x);
     drawBody(x, pal(x.look));
