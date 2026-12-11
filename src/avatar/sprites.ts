@@ -1128,6 +1128,36 @@ const DRAW: Record<Status, Draw> = {
     x.g.art(x.f % 2 ? ['mmmm', 'mlgm', 'mgrm'] : ['mmmm.', 'mlgmm', 'mgrm.'], x.ox + 12, x.oy + x.dy + 11, mp);
   },
 
+  retired(x) {
+    shadow(x, 14);
+    x = { ...x, oy: x.oy - 3 };
+    const rock = [0, 1, 1, 0, -1][x.f];
+    const wood = '#92400e';
+    const woodD = '#78350f';
+    // rocking chair: back, seat, rocker
+    x.g.rect(x.ox + 1 - rock, x.oy + 1, 10, 2, wood);
+    for (const cx of [1, 10]) x.g.rect(x.ox + cx - rock, x.oy + 1, 1, 18, woodD);
+    for (const cx of [4, 7]) x.g.rect(x.ox + cx - rock, x.oy + 3, 1, 8, wood);
+    const ch = { ...x, oy: x.oy + 4, dy: 0, ox: x.ox - Math.round(rock / 2) };
+    const cardigan = '#a16207';
+    const p = pal({ ...x.look, hair: ['#e5e7eb', '#9ca3af'], shirt: cardigan });
+    x.g.art(TORSO, ch.ox, ch.oy + 10, p);
+    x.g.art(HEAD, ch.ox, ch.oy, p);
+    // seat + rocker curve
+    x.g.rect(x.ox - 1, x.oy + 19, 14, 2, wood);
+    for (let i = -2; i <= 13; i++) x.g.set(x.ox + i, x.oy + 23 + (i < 0 || i > 11 ? -1 : 0) + (i === -2 || i === 13 ? -1 : 0) + (rock > 0 && i > 8 ? -1 : 0) + (rock < 0 && i < 3 ? -1 : 0), woodD);
+    x.g.rect(x.ox + 1, x.oy + 21, 2, 2, woodD), x.g.rect(x.ox + 9, x.oy + 21, 2, 2, woodD);
+    // reading glasses, content smile
+    for (const ex of [2, 7]) at(ch, ex, 5, '#a1a1aa'), at(ch, ex + 1, 5, C.eye), at(ch, ex + 2, 5, '#a1a1aa');
+    mouths.smile(ch);
+    at(ch, 4, 11, '#fde68a'), at(ch, 4, 13, '#fde68a');
+    // tea with steam
+    x.g.art(['www', 'wtw', '.w.'], ch.ox + 12, ch.oy + 12, { w: C.white, t: C.brown });
+    const st = x.f % 3;
+    x.g.set(ch.ox + 13, ch.oy + 10 - st, 'rgba(226,232,240,0.6)');
+    if (st < 2) x.g.set(ch.ox + 12 + st, ch.oy + 8 - st, 'rgba(226,232,240,0.4)');
+  },
+
   pharaoh(x) {
     // treasure glints around
     const glints = [[-6, 20], [16, 18], [-4, 6], [15, 4], [-7, 12]];
