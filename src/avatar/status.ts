@@ -6,6 +6,7 @@ import { MAX_DEPTH, stateAt, type LifeState } from '../content/engine';
  */
 export type Status =
   | 'newborn'
+  | 'kid'
   | 'grinding'
   | 'loaded'
   | 'famous'
@@ -19,6 +20,7 @@ export type Status =
 
 export const STATUSES: Status[] = [
   'newborn',
+  'kid',
   'grinding',
   'loaded',
   'famous',
@@ -33,6 +35,7 @@ export const STATUSES: Status[] = [
 
 export const STATUS_INFO: Record<Status, { label: string; blurb: string; color: string }> = {
   newborn: { label: 'Fresh spawn', blurb: 'Zero years old. Infinite potential. Zero runway.', color: '#f9a8d4' },
+  kid: { label: 'Gifted kid', blurb: 'Propeller hat, lemonade stand, already pitching investors at recess.', color: '#86efac' },
   grinding: { label: 'Grinding', blurb: 'Heads down, shipping. Loading bar never quite fills.', color: '#93c5fd' },
   loaded: { label: 'Loaded', blurb: 'Money printer goes brrr. Sunglasses stay on indoors.', color: '#facc15' },
   famous: { label: 'Main character', blurb: 'Everyone knows your name. Nobody knows your product.', color: '#f472b6' },
@@ -45,7 +48,7 @@ export const STATUS_INFO: Record<Status, { label: string; blurb: string; color: 
   ascended: { label: 'Ascended', blurb: 'Lived the whole thing and earned a halo for it.', color: '#fde68a' },
 };
 
-/** Status of a life at `path`. */
+/** Status of a life at `path`. Rules are checked top to bottom; first match wins. */
 export function statusOf(path: number[], state: LifeState = stateAt(path)): Status {
   const d = path.length;
   if (d === 0) return 'newborn';
@@ -54,6 +57,7 @@ export function statusOf(path: number[], state: LifeState = stateAt(path)): Stat
     if (d < MAX_DEPTH) return 'ghost';
     return state.money + state.clout >= 18 ? 'ascended' : 'ghost';
   }
+  if (d === 1) return 'kid';
   const m = state.money / d;
   const c = state.clout / d;
   const x = state.chaos / d;

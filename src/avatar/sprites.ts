@@ -336,6 +336,28 @@ const DRAW: Record<Status, Draw> = {
     if (x.f < 4) x.g.art(HEART, 24, 12 - x.f * 2, { k: x.f === 3 ? C.blush : C.pink });
   },
 
+  kid(x) {
+    // little hop, propeller spins
+    const hop = [0, -1, -2, -1, 0][x.f];
+    x.dy = hop;
+    shadow(x, [8, 7, 6, 7, 8][x.f]);
+    drawBody(x, pal(x.look), hop);
+    eyes.happy(x);
+    mouths.grin(x);
+    blush(x);
+    // backpack straps
+    for (let r = 10; r <= 13; r++) at(x, 3, r, C.brown), at(x, 8, r, C.brown);
+    // beanie in four colours
+    const seg = [C.red, C.gold, C.blueD, C.green];
+    const cap = (cx: number, r: number) => seg[Math.min(3, Math.floor(((cx - 1) / 10) * 4))];
+    for (let i = 3; i <= 8; i++) at(x, i, 0, cap(i, 0));
+    for (let i = 2; i <= 9; i++) at(x, i, 1, cap(i, 1));
+    for (let i = 1; i <= 10; i++) at(x, i, 2, cap(i, 2));
+    at(x, 5, -1, OUT), at(x, 6, -1, OUT);
+    const w = [6, 4, 2, 4, 6][x.f];
+    for (let i = 0; i < w; i++) at(x, 6 - w / 2 + i, -2, i < w / 2 ? C.red : C.blueD);
+  },
+
   grinding(x) {
     shadow(x);
     drawBody(x, pal(x.look));
