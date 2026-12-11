@@ -786,6 +786,27 @@ const DRAW: Record<Status, Draw> = {
     }
   },
 
+  'thread-lord'(x) {
+    shadow(x);
+    drawBody(x, pal(x.look));
+    eyes.normal(x);
+    // talking: mouth opens and closes
+    if (x.f % 2) at(x, 5, 7, C.mouth), at(x, 6, 7, C.mouth), at(x, 5, 6, C.eye), at(x, 6, 6, C.eye);
+    else mouths.smile(x);
+    // podcast mic on a boom in front of the face
+    const m = { k: '#3f3f46', g: '#a1a1aa', G: '#71717a' };
+    x.g.art(['.gg.', 'gGGg', 'gGGg', '.gg.', '..k.', '..k.'], x.ox + 9, x.oy + 7, m);
+    x.g.rect(x.ox + 11, x.oy + 13, 5, 1, '#3f3f46');
+    x.g.rect(x.ox + 15, x.oy + 13, 1, 15, '#3f3f46');
+    x.g.rect(x.ox + 13, x.oy + 28, 5, 1, '#3f3f46');
+    // speech bubble: typing dots, then a like
+    const bx = x.ox - 9;
+    const by = x.oy - 6;
+    x.g.art(['.wwwwwww.', 'wwwwwwwww', 'wwwwwwwww', 'wwwwwwwww', '.wwwwwww.', '......ww.', '.......w.'], bx, by, { w: C.white });
+    if (x.f < 3) for (let k = 0; k <= x.f; k++) x.g.set(bx + 2 + k * 2, by + 2, '#71717a');
+    else x.g.art(['k.k', 'kkk', '.k.'], bx + 3, by + 1, { k: C.pinkD });
+  },
+
   struggling(x) {
     shadow(x);
     drawBody(x, pal(x.look));
