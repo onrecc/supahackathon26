@@ -22,6 +22,7 @@ export type Status =
   | 'kingmaker'
   | 'thread-lord'
   | 'zen'
+  | 'biohacker'
   | 'grinding'
   | 'loaded'
   | 'famous'
@@ -58,6 +59,7 @@ export const STATUSES: Status[] = [
   'kingmaker',
   'thread-lord',
   'zen',
+  'biohacker',
   'ascended',
   'ghost',
 ];
@@ -87,6 +89,7 @@ export const STATUS_INFO: Record<Status, { label: string; blurb: string; color: 
   kingmaker: { label: 'Kingmaker', blurb: 'Fleece vest, bag of money, "we led the round". You did not lead the round.', color: '#4ade80' },
   'thread-lord': { label: 'Thread lord', blurb: 'Podcast at 9, thread at 10, 1/97 by lunch. Engagement is a lifestyle.', color: '#86efac' },
   zen: { label: 'Enlightened', blurb: 'Levitating slightly above the hustle. Sells the breathing app.', color: '#f9a8d4' },
+  biohacker: { label: 'Biohacker', blurb: 'Ice bath at 4am, blue-light glasses, 47 supplements, one smart ring.', color: '#67e8f9' },
   ghost: { label: 'Ghost', blurb: 'Life over. Still haunting LinkedIn.', color: '#e0e7ff' },
   ascended: { label: 'Ascended', blurb: 'Lived the whole thing and earned a halo for it.', color: '#fde68a' },
 };
@@ -98,7 +101,7 @@ const FLAVOR: Partial<Record<Lane, Partial<Record<Stat, Status>>>> = {
   crypto: { money: 'whale', chaos: 'degen' },
   ai: { clout: 'galaxy-brain', chaos: 'cyborg' },
   vc: { money: 'kingmaker', clout: 'thread-lord' },
-  wellness: { clout: 'zen' },
+  wellness: { clout: 'zen', chaos: 'biohacker' },
 };
 
 /** Status of a life at `path`. Rules are checked top to bottom; first match wins. */

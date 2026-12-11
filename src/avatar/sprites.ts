@@ -834,6 +834,38 @@ const DRAW: Record<Status, Draw> = {
     if (x.f === 2) sparkle(x.g, z.ox + 5, z.oy - 3, false, '#fde68a');
   },
 
+  biohacker(x) {
+    // shivering: jitter sideways
+    const jit = [0, 1, 0, -1, 0][x.f];
+    const b = { ...x, ox: x.ox + jit, oy: x.oy + 1, dy: 0 };
+    const cold: Look = { ...x.look, skin: [mix(x.look.skin[0], '#93c5fd', 0.35), mix(x.look.skin[1], '#60a5fa', 0.35)] };
+    const p = pal(cold);
+    x.g.art(TORSO, b.ox, b.oy + 10, p);
+    x.g.art(HEAD, b.ox, b.oy, p);
+    // orange blue-light glasses, chattering teeth
+    for (let i = 2; i <= 9; i++) at(b, i, 4, i === 5 || i === 6 ? OUT : '#fb923c');
+    for (const ex of [3, 8]) at(b, ex, 5, C.eye);
+    for (let i = 4; i <= 7; i++) at(b, i, 7, (i + x.f) % 2 ? C.white : C.eye);
+    // breath fog
+    if (x.f >= 2) x.g.rect(b.ox + 12, b.oy + 6 - (x.f - 2), 2 + (x.f - 2), 1, 'rgba(226,232,240,0.6)');
+    // ice bath tub with floating cubes over the lower body
+    const tx = x.ox - 3;
+    const ty = x.oy + 14;
+    x.g.rect(x.ox - 4, ty + 8, 20, 1, C.shadow);
+    x.g.rect(tx, ty, 18, 8, '#cbd5e1');
+    x.g.rect(tx + 1, ty, 16, 1, '#7dd3fc');
+    x.g.rect(tx + 1, ty + 1, 16, 6, '#38bdf8');
+    x.g.rect(tx, ty + 7, 18, 1, '#64748b');
+    for (const [cx, ph] of [[2, 0], [7, 2], [12, 1]]) {
+      const bob = (x.f + ph) % 2;
+      x.g.rect(tx + cx, ty - 1 + bob, 3, 2, '#e0f2fe');
+      x.g.set(tx + cx, ty - 1 + bob, C.white);
+    }
+    // smart ring glows on the tub edge hand
+    x.g.set(tx + 15, ty - 1, cold.skin[0]), x.g.set(tx + 16, ty - 1, cold.skin[0]);
+    x.g.set(tx + 15, ty, x.f % 2 ? '#22d3ee' : '#a5f3fc');
+  },
+
   struggling(x) {
     shadow(x);
     drawBody(x, pal(x.look));
