@@ -25,6 +25,7 @@ export type Status =
   | 'biohacker'
   | 'exited'
   | 'wizard'
+  | 'anon'
   | 'grinding'
   | 'loaded'
   | 'famous'
@@ -64,6 +65,7 @@ export const STATUSES: Status[] = [
   'biohacker',
   'exited',
   'wizard',
+  'anon',
   'ascended',
   'ghost',
 ];
@@ -96,6 +98,7 @@ export const STATUS_INFO: Record<Status, { label: string; blurb: string; color: 
   biohacker: { label: 'Biohacker', blurb: 'Ice bath at 4am, blue-light glasses, 47 supplements, one smart ring.', color: '#67e8f9' },
   exited: { label: 'Exited', blurb: 'Sold the company, bought a boat, named it Product-Market Fit.', color: '#38bdf8' },
   wizard: { label: 'Principal wizard', blurb: 'L9. Nobody knows what you do. Everyone is afraid to ask.', color: '#a5b4fc' },
+  anon: { label: 'Legendary anon', blurb: '2M followers, zero face reveals. Says gm. Moves markets.', color: '#facc15' },
   ghost: { label: 'Ghost', blurb: 'Life over. Still haunting LinkedIn.', color: '#e0e7ff' },
   ascended: { label: 'Ascended', blurb: 'Lived the whole thing and earned a halo for it.', color: '#fde68a' },
 };
@@ -104,7 +107,7 @@ export const STATUS_INFO: Record<Status, { label: string; blurb: string; color: 
 const FLAVOR: Partial<Record<Lane, Partial<Record<Stat, Status>>>> = {
   founder: { money: 'exited', clout: 'visionary', chaos: 'pivoting' },
   faang: { money: 'rest-and-vest', clout: 'wizard', chaos: 'reorged' },
-  crypto: { money: 'whale', chaos: 'degen' },
+  crypto: { money: 'whale', clout: 'anon', chaos: 'degen' },
   ai: { clout: 'galaxy-brain', chaos: 'cyborg' },
   vc: { money: 'kingmaker', clout: 'thread-lord' },
   wellness: { clout: 'zen', chaos: 'biohacker' },

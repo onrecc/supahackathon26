@@ -196,6 +196,19 @@ const WIZ_HAT = [
   '..hhhhhhyhH.',
   'bbbbbbbbbbbb',
 ];
+const HOOD = [
+  '...cccccc...',
+  '..cccccccc..',
+  '.ccCddddCcc.',
+  '.cCddddddCc.',
+  '.cdddddddCc.',
+  '.cdddddddCc.',
+  '.cdddddddCc.',
+  '.cCdddddCCc.',
+  '..cCddddCc..',
+  '...cccccc...',
+];
+const GM = ['ggg.mmmmm', 'g.g.m.m.m', 'ggg.m.m.m', '..g......', 'ggg......'];
 const BILL = ['ggggg', 'gGwGg', 'ggggg'];
 
 const mirror = (rows: string[]) => rows.map((r) => [...r].reverse().join(''));
@@ -934,6 +947,20 @@ const DRAW: Record<Status, Draw> = {
     x.g.set(x.ox - 5, ry + 1, rc), x.g.set(x.ox - 4, ry, rc), x.g.set(x.ox - 4, ry + 2, rc);
     x.g.set(x.ox - 3, ry + 2, rc), x.g.set(x.ox - 2, ry + 1, rc), x.g.set(x.ox - 1, ry, rc);
     x.g.set(x.ox, ry, rc), x.g.set(x.ox + 1, ry + 1, rc), x.g.set(x.ox, ry + 2, rc);
+  },
+
+  anon(x) {
+    shadow(x);
+    drawBody(x, pal(x.look));
+    // hood up, face lost in shadow, only the eyes glow
+    const hood = darken(x.look.shirt, 0.2);
+    x.g.art(HOOD, x.ox, x.oy + x.dy, { c: hood, C: darken(hood, 0.3), d: '#0b0b12' });
+    const glow = x.f === 4 ? '#365314' : x.f % 2 ? '#a3e635' : '#d9f99d';
+    at(x, 3, 5, glow), at(x, 4, 5, glow), at(x, 7, 5, glow), at(x, 8, 5, glow);
+    // gm, drifting
+    const gy = x.oy - 6 + [0, -1, -1, 0, 0][x.f];
+    x.g.art(GM, x.ox - 8, gy, { g: C.gold, m: C.gold });
+    if (x.f === 2) sparkle(x.g, x.ox + 3, gy + 1, false, '#fef08a');
   },
 
   struggling(x) {
