@@ -45,17 +45,32 @@ export function Live() {
     return () => clearInterval(t);
   }, []);
   // press R to start a fresh tree from this moment, A to show all lives again
-  const [since, setSince] = useState(() => (new URLSearchParams(location.search).has('fresh') ? Date.now() : 0));
+  // press R to start a fresh tree from this moment (a snapshot of every life's
+  // progress, so it doesn't depend on this laptop's clock), A to show all again
+  const mapRef = useRef(map);
+  mapRef.current = map;
+  const snapshot = () => new Map([...mapRef.current.values()].map((l) => [l.id, l.path.length]));
+  const [baseline, setBaseline] = useState<Map<string, number> | null>(null);
+  const wantFresh = useRef(new URLSearchParams(location.search).has('fresh'));
+  useEffect(() => {
+    if (loaded && wantFresh.current) {
+      wantFresh.current = false;
+      setBaseline(snapshot());
+    }
+  }, [loaded]);
   useEffect(() => {
     const on = (e: KeyboardEvent) => {
-      if (e.key === 'r') setSince(Date.now());
-      if (e.key === 'a') setSince(0);
+      if (e.key === 'r') setBaseline(snapshot());
+      if (e.key === 'a') setBaseline(null);
       if (e.key === 'f') document.documentElement.requestFullscreen?.();
     };
     window.addEventListener('keydown', on);
     return () => window.removeEventListener('keydown', on);
   }, []);
-  const lives = useMemo(() => [...map.values()].filter((l) => new Date(l.created_at).getTime() >= since), [map, since]);
+  const lives = useMemo(
+    () => [...map.values()].filter((l) => !baseline || !baseline.has(l.id) || l.path.length > baseline.get(l.id)!),
+    [map, baseline],
+  );
 
   // turn realtime changes into a feed of events
   const prev = useRef<Map<string, LifeRow> | null>(null);
@@ -130,7 +145,7 @@ export function Live() {
           </span>
           <span className="flex items-center gap-2">
             <PixelIcon name="fork" size={14} color="#71717a" />
-            {lives.length} lives{since ? ' this session' : ''}
+            {lives.length} lives{baseline ? ' this session' : ''}
           </span>
         </div>
       </section>
