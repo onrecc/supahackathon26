@@ -528,6 +528,28 @@ const DRAW: Record<Status, Draw> = {
     } else x.g.set(x.ox - 3, x.oy + x.dy + 13, C.gold), x.g.set(x.ox - 4, x.oy + x.dy + 13, C.gold);
   },
 
+  'silver-fox'(x) {
+    shadow(x);
+    const look: Look = { ...x.look, hair: ['#d4d4d8', '#a1a1aa'] };
+    drawBody(x, pal(look));
+    // quarter-zip collar
+    at(x, 4, 10, '#e5e7eb'), at(x, 7, 10, '#e5e7eb'), at(x, 5, 10, darken(x.look.shirt)), at(x, 6, 10, darken(x.look.shirt));
+    at(x, 5, 11, '#e5e7eb'), at(x, 6, 11, darken(x.look.shirt));
+    eyes.normal(x);
+    if (x.f === 2 || x.f === 3) at(x, 7, 3, look.hair[1]), at(x, 8, 2, look.hair[1]);
+    mouths.smirk(x);
+    // wine glass with sloshing wine
+    const gx = x.ox + 12;
+    const gy = x.oy + x.dy + 9;
+    const glass = 'rgba(226,232,240,0.8)';
+    x.g.set(gx, gy, glass), x.g.set(gx + 3, gy, glass);
+    x.g.rect(gx, gy + 1, 4, 2, '#9f1239');
+    x.g.set(gx + (x.f < 2 ? 0 : x.f < 4 ? 3 : 0), gy, '#be123c');
+    x.g.set(gx + 1, gy + 3, glass), x.g.set(gx + 2, gy + 3, glass);
+    x.g.set(gx + 1, gy + 4, glass), x.g.set(gx + 1, gy + 5, x.look.skin[0]);
+    x.g.rect(gx, gy + 6, 3, 1, glass);
+  },
+
   struggling(x) {
     shadow(x);
     drawBody(x, pal(x.look));
