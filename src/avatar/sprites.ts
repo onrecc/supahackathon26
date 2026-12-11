@@ -1080,6 +1080,32 @@ const DRAW: Record<Status, Draw> = {
     else x.g.art(['.b.', 'w.w'], mx, my, { w: wing, b: body });
   },
 
+  pharaoh(x) {
+    // treasure glints around
+    const glints = [[-6, 20], [16, 18], [-4, 6], [15, 4], [-7, 12]];
+    for (let k = 0; k < 2; k++) {
+      const [gx, gy] = glints[(x.f + k * 2) % 5];
+      sparkle(x.g, x.ox + gx, x.oy + gy, false, k ? '#fef08a' : C.gold);
+    }
+    shadow(x);
+    const p = pal({ ...x.look, shirt: '#f5f5f4' }, { C: '#d6d3d1' });
+    drawBody(x, p);
+    // eyeliner eyes, calm
+    for (const ex of [3, 8]) at(x, ex - 1, 4, C.eye), at(x, ex, 4, C.eye), at(x, ex, 5, C.eye), at(x, ex + 1, 4, C.eye);
+    mouths.flat(x);
+    // nemes headdress: striped top band and side lappets
+    const g1 = C.gold;
+    const g2 = '#1d4ed8';
+    for (let r = -1; r <= 2; r++) for (let i = 1 - (r > 0 ? 1 : 0); i <= 10 + (r > 0 ? 1 : 0); i++) at(x, i, r, r % 2 ? g2 : g1);
+    for (let r = 3; r <= 11; r++) for (const i of [-1, 0, 11, 12]) at(x, i, r, r % 2 ? g2 : g1);
+    at(x, 5, -2, '#16a34a'), at(x, 6, -2, C.gold), at(x, 5, -1, '#16a34a');
+    // broad collar
+    for (let i = 2; i <= 9; i++) at(x, i, 10, i % 2 ? g1 : g2), at(x, i, 11, i % 2 ? g2 : g1);
+    // crook across the chest
+    for (let k = 0; k < 5; k++) at(x, 3 + k, 15 - k, k % 2 ? g2 : g1);
+    at(x, 8, 10, g1), at(x, 9, 9, g1), at(x, 10, 10, g1);
+  },
+
   zombie(x) {
     // shamble: lean side to side
     const lean = [0, 1, 1, 0, -1][x.f];

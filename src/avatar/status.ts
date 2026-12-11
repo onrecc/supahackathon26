@@ -37,6 +37,7 @@ export type Status =
   | 'burnt-out'
   | 'struggling'
   | 'broke'
+  | 'pharaoh'
   | 'zombie'
   | 'ghost'
   | 'ascended';
@@ -74,6 +75,7 @@ export const STATUSES: Status[] = [
   'spray-and-pray',
   'supplement-mogul',
   'ascended',
+  'pharaoh',
   'zombie',
   'ghost',
 ];
@@ -110,6 +112,7 @@ export const STATUS_INFO: Record<Status, { label: string; blurb: string; color: 
   'gpu-baron': { label: 'GPU baron', blurb: 'Hoards compute like a dragon. The fans never stop. Neither does the power bill.', color: '#a3e635' },
   'spray-and-pray': { label: 'Spray & pray', blurb: '900 checks, 900 pre-revenue startups. Term sheets fly like confetti.', color: '#bbf7d0' },
   'supplement-mogul': { label: 'Supplement mogul', blurb: '$300 a bottle, mostly vibes. Use code LONGEVITY at checkout.', color: '#f0abfc' },
+  pharaoh: { label: 'Pharaoh', blurb: 'Died obscenely rich. Buried with the yacht, the RSUs and a crypto wallet.', color: '#fbbf24' },
   zombie: { label: 'Undead', blurb: 'Died in chaos, kept shipping anyway. Still replies to Slack.', color: '#86efac' },
   ghost: { label: 'Ghost', blurb: 'Life over. Still haunting LinkedIn.', color: '#e0e7ff' },
   ascended: { label: 'Ascended', blurb: 'Lived the whole thing and earned a halo for it.', color: '#fde68a' },
@@ -135,6 +138,7 @@ export function statusOf(path: number[], state: LifeState = stateAt(path)): Stat
     const dc = state.clout / d;
     const dx = state.chaos / d;
     if (d >= MAX_DEPTH && dm + dc >= 2.1) return 'ascended';
+    if (dm >= 1.1 && dm >= dc && dm >= dx) return 'pharaoh';
     if (dx >= 1.1 && dx >= dm && dx >= dc) return 'zombie';
     return 'ghost';
   }
