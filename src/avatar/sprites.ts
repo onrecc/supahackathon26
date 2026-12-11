@@ -1292,6 +1292,26 @@ const DRAW: Record<Status, Draw> = {
     x.g.set(y.ox + 3, x.oy - 7 - (x.f % 3), C.smoke), x.g.set(y.ox + 9, x.oy - 8 - ((x.f + 1) % 3), C.smoke);
   },
 
+  'rug-pulled'(x) {
+    // the rug slides out to the right; they hang in the air, cartoon-style
+    const slide = [0, 3, 7, 11, 15][x.f];
+    const rx = x.ox - 2 + slide;
+    x.g.rect(rx, x.oy + 19, 16, 2, '#b91c1c');
+    for (let i = 0; i < 16; i += 3) x.g.set(rx + i + 1, x.oy + 19, C.gold), x.g.set(rx + i, x.oy + 20, '#7f1d1d');
+    x.g.set(rx - 1, x.oy + 19, '#fde68a'), x.g.set(rx - 1, x.oy + 20, '#fde68a'), x.g.set(rx + 16, x.oy + 19, '#fde68a');
+    x.g.rect(0, x.oy + 21, FRAME, 1, '#3f3f46');
+    const air = [0, -2, -3, -3, -2][x.f];
+    x.dy = air;
+    drawBody(x, pal(x.look), air);
+    // horror face, a tear flies off
+    for (const ex of [3, 8]) at(x, ex, 4, C.white), at(x, ex, 5, C.eye);
+    mouths.frown(x);
+    at(x, 5, 8, C.eye), at(x, 6, 8, C.eye);
+    if (x.f >= 2) at(x, 0 - (x.f - 2), 5 - (x.f - 2), C.blue);
+    // speed lines under the rug
+    if (x.f >= 1 && x.f <= 3) for (const ly of [19, 20]) x.g.rect(rx - 4, x.oy + ly, 2, 1, 'rgba(228,228,231,0.6)');
+  },
+
   pharaoh(x) {
     // treasure glints around
     const glints = [[-6, 20], [16, 18], [-4, 6], [15, 4], [-7, 12]];
