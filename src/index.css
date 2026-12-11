@@ -104,3 +104,17 @@ body {
 .tree-link { transition: stroke-width 0.4s, stroke 0.4s; }
 
 .thin-scroll { scrollbar-width: thin; scrollbar-color: #3f3f46 transparent; overscroll-behavior: contain; }
+
+/* Pixel avatars: a 5-frame sprite sheet stepped through with CSS. */
+.pixel-avatar {
+  image-rendering: pixelated;
+  background-repeat: no-repeat;
+  animation: px-idle 0.8s steps(5) infinite;
+}
+@keyframes px-idle {
+  from { background-position: 0 0; }
+  to { background-position: calc(-1 * var(--sheet-w)) 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pixel-avatar { animation: none; }
+}

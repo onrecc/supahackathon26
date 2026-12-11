@@ -286,7 +286,7 @@ export default function App() {
         </section>
 
         {/* right half */}
-        <section className={`flex-1 min-h-0 thin-scroll ${playing ? 'overflow-y-auto' : 'overflow-hidden'}`}>
+        <section className={`flex-1 min-h-0 ${playing ? 'overflow-y-auto thin-scroll' : 'overflow-hidden'}`}>
           <div className="max-w-md mx-auto px-6 py-8 space-y-4 min-h-full flex flex-col justify-center">
             {!playing && (
               <div className="space-y-6">
