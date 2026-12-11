@@ -684,6 +684,33 @@ const DRAW: Record<Status, Draw> = {
     }
   },
 
+  reorged(x) {
+    shadow(x);
+    drawBody(x, pal(x.look));
+    // confused: one eye squints, one brow up, mouth off to the side
+    at(x, 3, 4, C.eye), at(x, 3, 5, C.eye), at(x, 7, 5, C.eye), at(x, 8, 5, C.eye);
+    at(x, 7, 3, x.look.hair[1]), at(x, 8, 2, x.look.hair[1]);
+    at(x, 6, 7, C.eye), at(x, 7, 7, C.eye);
+    // lanyard + swinging badge
+    at(x, 3, 10, C.red), at(x, 4, 11, C.red), at(x, 8, 10, C.red), at(x, 7, 11, C.red);
+    const sw = [0, 1, 0, -1, 0][x.f];
+    x.g.art(['ww', 'wb', 'ww'], x.ox + 5 + sw, x.oy + x.dy + 12, { w: C.white, b: x.look.shirt });
+    // org chart reshuffling overhead
+    const cols = [C.red, C.gold, C.green, C.blueD];
+    const order = [[0, 1, 2], [1, 2, 0], [2, 0, 1], [1, 0, 2], [0, 2, 1]][x.f];
+    const top = x.oy - 8;
+    const line = '#71717a';
+    x.g.rect(x.ox + 5, top, 3, 2, cols[order[0]]);
+    x.g.set(x.ox + 6, top + 2, line);
+    x.g.rect(x.ox + 2, top + 3, 9, 1, line);
+    x.g.set(x.ox + 2, top + 4, line), x.g.set(x.ox + 10, top + 4, line);
+    x.g.rect(x.ox + 1, top + 5, 3, 2, cols[order[1]]);
+    x.g.rect(x.ox + 9, top + 5, 3, 2, cols[order[2]]);
+    if (x.f === 2) x.g.rect(x.ox + 5, top, 3, 2, cols[3]);
+    // floating question mark
+    if (x.f >= 1 && x.f <= 3) x.g.art(['qq.', '..q', '.q.', '...', '.q.'], x.ox + 13, x.oy + x.dy, { q: C.white });
+  },
+
   struggling(x) {
     shadow(x);
     drawBody(x, pal(x.look));
