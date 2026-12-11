@@ -653,6 +653,37 @@ const DRAW: Record<Status, Draw> = {
     x.g.art(['yyy', 'ykk', 'yyy'], nx, x.oy + 13 + [0, -1, 0, 1, 0][x.f], { y: '#fde047', k: '#a16207' });
   },
 
+  'rest-and-vest'(x) {
+    shadow(x, 16);
+    const bag = darken(x.look.shirt, 0.35);
+    const bagHi = mix(bag, '#ffffff', 0.15);
+    // beanbag behind
+    for (let r = 0; r < 14; r++) {
+      const half = Math.round(9.5 * Math.sqrt(Math.max(0, 1 - ((r - 8) / 9) ** 2)));
+      x.g.rect(x.ox + 6 - half, x.oy + 5 + r, half * 2, 1, r < 4 ? bagHi : bag);
+    }
+    // slumped in: no legs, sunk 3px, slow breathing
+    const sit = { ...x, oy: x.oy + 3, dy: [0, 0, 1, 1, 1][x.f] };
+    const p = pal(x.look);
+    x.g.art(TORSO, sit.ox, sit.oy + 10 + sit.dy, p);
+    x.g.art(HEAD, sit.ox, sit.oy + sit.dy, p);
+    // front lip of the bag hides the hips
+    x.g.rect(x.ox - 2, x.oy + 16, 16, 3, bag);
+    x.g.rect(x.ox, x.oy + 16, 12, 1, bagHi);
+    // asleep: closed eyes, drool bubble grows and pops
+    for (const ex of [3, 8]) at(sit, ex - 1, 5, C.eye), at(sit, ex, 5, C.eye);
+    at(sit, 6, 7, C.eye);
+    const bub = [1, 2, 3, 0, 0][x.f];
+    if (bub) x.g.rect(sit.ox + 7, sit.oy + sit.dy + 7 - bub + 1, bub, bub, 'rgba(186,230,253,0.85)');
+    if (x.f === 3) x.g.set(sit.ox + 8, sit.oy + sit.dy + 5, C.white), x.g.set(sit.ox + 10, sit.oy + sit.dy + 6, C.white);
+    // Zzz floating up
+    for (const [ph, zx] of [[0, 13], [2.5, 16]] as const) {
+      const t = Math.floor((x.f + ph) % 5);
+      if (t > 3) continue;
+      x.g.art(['zzz', '.z.', 'zzz'], x.ox + zx + (t % 2), x.oy + 3 - t * 2, { z: t === 3 ? '#64748b' : '#cbd5e1' });
+    }
+  },
+
   struggling(x) {
     shadow(x);
     drawBody(x, pal(x.look));

@@ -15,6 +15,7 @@ export type Status =
   | 'degen'
   | 'visionary'
   | 'pivoting'
+  | 'rest-and-vest'
   | 'grinding'
   | 'loaded'
   | 'famous'
@@ -44,6 +45,7 @@ export const STATUSES: Status[] = [
   'degen',
   'visionary',
   'pivoting',
+  'rest-and-vest',
   'ascended',
   'ghost',
 ];
@@ -66,6 +68,7 @@ export const STATUS_INFO: Record<Status, { label: string; blurb: string; color: 
   degen: { label: 'Degen', blurb: '100x leverage, HODL headband, chart only goes one direction.', color: '#ef4444' },
   visionary: { label: 'Visionary', blurb: 'Black turtleneck, one more thing, every idea is a lightbulb moment.', color: '#fde047' },
   pivoting: { label: 'Pivoting', blurb: 'Fourteenth pivot this quarter. The arrows never stop spinning.', color: '#fb923c' },
+  'rest-and-vest': { label: 'Rest & vest', blurb: 'Asleep in the nap pod. RSUs vesting at a steady 12 per minute.', color: '#60a5fa' },
   ghost: { label: 'Ghost', blurb: 'Life over. Still haunting LinkedIn.', color: '#e0e7ff' },
   ascended: { label: 'Ascended', blurb: 'Lived the whole thing and earned a halo for it.', color: '#fde68a' },
 };
@@ -73,6 +76,7 @@ export const STATUS_INFO: Record<Status, { label: string; blurb: string; color: 
 /** Lane-specific looks, used when the life's top stat is running hot in that lane. */
 const FLAVOR: Partial<Record<Lane, Partial<Record<Stat, Status>>>> = {
   founder: { clout: 'visionary', chaos: 'pivoting' },
+  faang: { money: 'rest-and-vest' },
   crypto: { money: 'whale', chaos: 'degen' },
 };
 
