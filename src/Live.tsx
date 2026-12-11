@@ -3,7 +3,7 @@ import qrcode from 'qrcode-generator';
 import type { LifeRow } from './supabase';
 import { isLiving, useLives } from './useLives';
 import { Tree } from './Tree';
-import { Avatar } from './Hud';
+import { Avatar, fmtMoney, netWorth } from './Hud';
 import { PixelIcon } from './PixelIcon';
 import { GlitchFork } from './GlitchFork';
 import { ageAt, endingOf, MAX_DEPTH, sceneAt, stateAt } from './content/engine';
@@ -105,6 +105,16 @@ export function Live() {
     return [...c.values()].sort((a, b) => b.n - a.n).slice(0, 4);
   }, [lives]);
 
+  const richest = useMemo(
+    () =>
+      lives
+        .filter((l) => l.finished)
+        .map((l) => ({ l, worth: netWorth(stateAt(l.path, l.seed).money) }))
+        .sort((a, b) => b.worth - a.worth)
+        .slice(0, 5),
+    [lives],
+  );
+
   return (
     <div className="stage grid grid-cols-[1fr_minmax(340px,30vw)] bg-[#0c0c0c]">
       <section className="relative min-h-0 border-r-2 border-[#2e2e2e] p-4">
@@ -160,6 +170,22 @@ export function Live() {
             ))}
           </ol>
         </div>
+        {richest.length > 0 && (
+          <div>
+            <div className="font-pixel text-[10px] text-zinc-500 mb-1">richest lives 💰</div>
+            <ol className="space-y-1">
+              {richest.map(({ l, worth }, i) => (
+                <li key={l.id} className="flex items-center gap-2 text-sm">
+                  <span className="font-pixel text-[10px] text-zinc-500 w-3">{i + 1}</span>
+                  <Avatar lane={stateAt(l.path, l.seed).lane} depth={MAX_DEPTH} size={28} path={l.path} lifeSeed={l.seed} />
+                  <span className="font-pixel text-xs text-white w-10 shrink-0">{l.initials?.trim() || '???'}</span>
+                  <span className="truncate text-zinc-400">{endingOf(l.path, l.seed)?.title}</span>
+                  <span className="font-pixel text-[#3ecf8e] ml-auto shrink-0">{fmtMoney(worth)}</span>
+                </li>
+              ))}
+            </ol>
+          </div>
+        )}
         {topEndings.length > 0 && (
           <div>
             <div className="font-pixel text-[10px] text-zinc-500 mb-1">most common deaths</div>
