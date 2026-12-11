@@ -128,14 +128,14 @@ export function Live() {
         <h1 className="font-pixel text-4xl xl:text-5xl leading-[0.95] text-white">
           <GlitchFork /> my <span className="text-[#3ecf8e]">life.</span>
         </h1>
-        <div className="flex items-center gap-4">
-          <div className="pixel-box p-2 shrink-0">
+        <div className="flex flex-col gap-3">
+          <div className="pixel-box p-2 self-start">
             <Qr text={JOIN_URL} size={Math.min(220, Math.round(window.innerHeight * 0.24))} />
           </div>
-          <div className="font-pixel text-sm text-zinc-300 leading-snug">
-            scan &amp; play
-            <div className="text-[#3ecf8e] mt-2 text-base break-all">fork.saarikko.dev</div>
-            <div className="text-zinc-500 text-[10px] mt-2">watch your life grow on the big tree</div>
+          <div className="font-pixel leading-snug">
+            <div className="text-sm text-zinc-300">scan &amp; play</div>
+            <div className="text-[#3ecf8e] mt-1 text-lg whitespace-nowrap">fork.saarikko.dev</div>
+            <div className="text-zinc-500 text-[10px] mt-1">watch your life grow on the big tree</div>
           </div>
         </div>
         {lastDeath && (
