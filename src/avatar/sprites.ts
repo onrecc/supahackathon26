@@ -994,6 +994,27 @@ const DRAW: Record<Status, Draw> = {
     at(x, 2, 6, 'rgba(74,222,128,0.6)');
   },
 
+  'spray-and-pray'(x) {
+    shadow(x);
+    drawBody(x, pal(x.look));
+    eyes.happy(x);
+    mouths.grin(x);
+    // throwing arm up
+    at(x, 11, 10, x.look.shirt), at(x, 12, 9, x.look.shirt), at(x, 13, 8, x.look.skin[0]);
+    // paper-plane term sheets flying out of the hand in every direction
+    const hx = x.ox + 13;
+    const hy = x.oy + 7;
+    const dirs: [number, number, number][] = [[1, -0.6, 0], [-0.9, -1, 1], [0.3, -1.2, 2], [-1.3, -0.2, 3], [1.2, 0.5, 4]];
+    for (const [dx, dy, ph] of dirs) {
+      const t = (x.f + ph) % 5;
+      const d = 2 + t * 2.5;
+      const px = Math.round(hx + dx * d);
+      const py = Math.round(hy + dy * d);
+      const right = dx > 0;
+      x.g.art(right ? ['ww.', 'wgw'] : ['.ww', 'wgw'], px - 1, py, { w: t === 4 ? '#d4d4d8' : C.white, g: C.green });
+    }
+  },
+
   struggling(x) {
     shadow(x);
     drawBody(x, pal(x.look));
