@@ -625,6 +625,34 @@ const DRAW: Record<Status, Draw> = {
     }
   },
 
+  pivoting(x) {
+    // two arrows orbiting the head; drawn before the body so they pass behind it
+    const orbit = (a: number) => [x.ox + 5.5 + Math.cos(a) * 9, x.oy + 4 + Math.sin(a) * 6] as const;
+    const arrows = (front: boolean) => {
+      for (const off of [0, Math.PI]) {
+        const a = (x.f / 5) * Math.PI * 2 + off;
+        if (Math.sin(a) > 0 !== front) continue;
+        for (let k = 3; k >= 0; k--) {
+          const [px, py] = orbit(a - k * 0.25);
+          x.g.set(Math.round(px), Math.round(py), k === 0 ? C.white : x.look.shirt);
+        }
+        const [hx, hy] = orbit(a + 0.12);
+        x.g.set(Math.round(hx), Math.round(hy), C.white);
+      }
+    };
+    arrows(false);
+    shadow(x);
+    drawBody(x, pal(x.look));
+    for (const ex of [2, 7]) {
+      at(x, ex, 4, C.eye), at(x, ex + 2, 4, C.eye), at(x, ex + 1, 5, C.eye), at(x, ex, 6, C.eye), at(x, ex + 2, 6, C.eye);
+    }
+    for (let i = 4; i <= 7; i++) at(x, i, 7 - ((i + x.f) % 2), C.eye);
+    arrows(true);
+    // a sticky note blowing past
+    const nx = [2, 4, 6, 4, 2][x.f];
+    x.g.art(['yyy', 'ykk', 'yyy'], nx - 1, x.oy + 18 + [0, -1, 0, 1, 0][x.f], { y: '#fde047', k: '#a16207' });
+  },
+
   struggling(x) {
     shadow(x);
     drawBody(x, pal(x.look));
