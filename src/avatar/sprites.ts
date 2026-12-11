@@ -649,8 +649,8 @@ const DRAW: Record<Status, Draw> = {
     for (let i = 4; i <= 7; i++) at(x, i, 7 - ((i + x.f) % 2), C.eye);
     arrows(true);
     // a sticky note blowing past
-    const nx = [2, 4, 6, 4, 2][x.f];
-    x.g.art(['yyy', 'ykk', 'yyy'], nx - 1, x.oy + 18 + [0, -1, 0, 1, 0][x.f], { y: '#fde047', k: '#a16207' });
+    const nx = x.ox + [14, 15, 16, 15, 14][x.f];
+    x.g.art(['yyy', 'ykk', 'yyy'], nx, x.oy + 13 + [0, -1, 0, 1, 0][x.f], { y: '#fde047', k: '#a16207' });
   },
 
   struggling(x) {
