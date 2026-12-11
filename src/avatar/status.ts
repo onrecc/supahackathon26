@@ -45,6 +45,7 @@ export type Status =
   | 'plot-twist'
   | 'jackpot'
   | 'viral'
+  | 'meltdown'
   | 'pharaoh'
   | 'zombie'
   | 'skeleton'
@@ -91,6 +92,7 @@ export const STATUSES: Status[] = [
   'plot-twist',
   'jackpot',
   'viral',
+  'meltdown',
   'ascended',
   'mythic',
   'pharaoh',
@@ -139,6 +141,7 @@ export const STATUS_INFO: Record<Status, { label: string; blurb: string; color: 
   'plot-twist': { label: 'Plot twist', blurb: 'Walked through a door marked "new career". Did not read the sign.', color: '#c4b5fd' },
   jackpot: { label: 'Jackpot', blurb: 'That last move printed. It is raining money and you are not sharing.', color: '#fde047' },
   viral: { label: 'Went viral', blurb: 'One post, ten million views. Phone has not stopped buzzing since.', color: '#fb7185' },
+  meltdown: { label: 'Meltdown', blurb: 'Was calm. Then that happened. Hair currently on fire.', color: '#f97316' },
   pharaoh: { label: 'Pharaoh', blurb: 'Died obscenely rich. Buried with the yacht, the RSUs and a crypto wallet.', color: '#fbbf24' },
   zombie: { label: 'Undead', blurb: 'Died in chaos, kept shipping anyway. Still replies to Slack.', color: '#86efac' },
   skeleton: { label: 'Bare bones', blurb: 'Ended early with nothing in the bank. Still rattling about the pivot that almost worked.', color: '#e7e5e4' },
@@ -179,6 +182,7 @@ export function statusOf(path: number[], state: LifeState = stateAt(path)): Stat
   if (d >= 3 && prev.lane && state.lane && state.lane !== prev.lane && prev.visited.length === 1) return 'plot-twist';
   if (d >= 3 && state.money - prev.money >= 3 && prev.money / (d - 1) < 0.7) return 'jackpot';
   if (d >= 3 && state.clout - prev.clout >= 3 && prev.clout / (d - 1) < 0.7) return 'viral';
+  if (d >= 3 && state.chaos - prev.chaos >= 3 && prev.chaos / (d - 1) < 0.8) return 'meltdown';
   const m = state.money / d;
   const c = state.clout / d;
   const x = state.chaos / d;

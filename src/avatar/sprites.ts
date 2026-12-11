@@ -1268,6 +1268,30 @@ const DRAW: Record<Status, Draw> = {
     if (buzz) x.g.set(x.ox + 10, x.oy + x.dy + 10, C.white), x.g.set(x.ox + 14, x.oy + x.dy + 13, C.white);
   },
 
+  meltdown(x) {
+    shadow(x);
+    // panic jitter
+    const j = [0, 1, -1, 1, 0][x.f];
+    const y = { ...x, ox: x.ox + j };
+    drawBody(y, pal(x.look));
+    // screaming face
+    for (const ex of [3, 8]) at(y, ex, 4, C.white), at(y, ex, 5, C.eye);
+    for (let r = 6; r <= 8; r++) at(y, 5, r, C.mouth), at(y, 6, r, C.mouth);
+    at(y, 5, 6, C.eye), at(y, 6, 6, C.eye);
+    // hair on fire: flickering flames across the top of the head
+    const order = [0, 1, 2, 1, 0];
+    const fp = { n: C.orange, y: C.gold };
+    x.g.art(FLAMES[order[x.f]], y.ox, x.oy + x.dy - 5, fp);
+    x.g.art(mirror(FLAMES[order[(x.f + 1) % 5]]), y.ox + 4, x.oy + x.dy - 6, fp);
+    x.g.art(FLAMES[order[(x.f + 3) % 5]], y.ox + 8, x.oy + x.dy - 5, fp);
+    // arms flailing up
+    const up = x.f % 2;
+    at(y, -1, 9 + up, x.look.shirt), at(y, -2, 8 + up, x.look.skin[0]);
+    at(y, 12, 10 - up, x.look.shirt), at(y, 13, 9 - up, x.look.skin[0]);
+    // smoke
+    x.g.set(y.ox + 3, x.oy - 7 - (x.f % 3), C.smoke), x.g.set(y.ox + 9, x.oy - 8 - ((x.f + 1) % 3), C.smoke);
+  },
+
   pharaoh(x) {
     // treasure glints around
     const glints = [[-6, 20], [16, 18], [-4, 6], [15, 4], [-7, 12]];
