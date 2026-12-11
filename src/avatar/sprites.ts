@@ -184,6 +184,7 @@ const BRAIN = [
   'bBbbbbBbbbbb',
   'bbbBbbbbbBbb',
 ];
+const MONEYBAG = ['..tt..', '.oTTo.', 'oaaaao', 'aagGaa', 'aaGgaa', 'oaaaao', '.oooo.'];
 const BILL = ['ggggg', 'gGwGg', 'ggggg'];
 
 const mirror = (rows: string[]) => rows.map((r) => [...r].reverse().join(''));
@@ -763,6 +764,25 @@ const DRAW: Record<Status, Draw> = {
         const moved = row.map((_, i) => row[(i - shift + FRAME) % FRAME]);
         x.g.g[y0 + dy] = moved.map((c) => (c && tint && c !== OUT ? tint : c));
       }
+    }
+  },
+
+  kingmaker(x) {
+    shadow(x);
+    drawBody(x, pal(x.look));
+    // fleece vest over the shirt: body panels grey, sleeves stay lane colour
+    const vest = '#6b7280';
+    for (let r = 11; r <= 14; r++) for (let i = 3; i <= 8; i++) if (i !== 5 && i !== 6) at(x, i, r, r === 11 && (i === 4 || i === 7) ? '#4b5563' : vest);
+    at(x, 5, 12, '#d1d5db'), at(x, 6, 13, '#d1d5db');
+    eyes.normal(x);
+    mouths.smile(x);
+    // money bag hops in the left hand, a coin pops out
+    const hop = [0, -1, -2, -1, 0][x.f];
+    x.g.art(MONEYBAG, x.ox - 5, x.oy + x.dy + 10 + hop, { t: '#a16207', T: '#ca8a04', a: '#d6b37a', g: C.greenD, G: '#166534', o: '#7c5a2a' });
+    if (x.f >= 1 && x.f <= 3) {
+      const cy = x.oy + 7 - (x.f - 1) * 2;
+      x.g.rect(x.ox - 3 + (x.f - 1), cy, 2, 2, C.gold);
+      x.g.set(x.ox - 3 + (x.f - 1), cy, '#fef08a');
     }
   },
 
