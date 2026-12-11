@@ -1201,6 +1201,28 @@ const DRAW: Record<Status, Draw> = {
     else x.g.art(['kdk', 'k.k'], bx, by, { k: '#f472b6', d: OUT });
   },
 
+  'plot-twist'(x) {
+    // a swirling portal behind; the character steps out of it
+    const cx = x.ox + 5.5;
+    const cy = x.oy + 12;
+    const cols = ['#7c3aed', '#a855f7', '#c084fc', '#e9d5ff'];
+    for (let k = 0; k < 220; k++) {
+      const t = k / 220;
+      const a = t * Math.PI * 5 + x.f * (Math.PI / 2.5);
+      const r = 1 + t * 10;
+      x.g.set(Math.round(cx + Math.cos(a) * r * 0.8), Math.round(cy + Math.sin(a) * r), cols[Math.floor(t * 4) % 4]);
+    }
+    shadow(x);
+    const step = [0, 1, 2, 1, 0][x.f];
+    const y = { ...x, ox: x.ox + step };
+    drawBody(y, pal(x.look));
+    // surprised face
+    for (const ex of [3, 8]) at(y, ex, 4, C.eye), at(y, ex, 5, C.eye), at(y, ex, 3, y.look.hair[1]);
+    at(y, 5, 7, C.eye), at(y, 6, 7, C.eye), at(y, 5, 6, C.mouth), at(y, 6, 6, C.mouth);
+    // little exclamation
+    if (x.f >= 1) x.g.rect(y.ox + 13, x.oy - 3, 1, 3, C.white), x.g.set(y.ox + 13, x.oy + 1, C.white);
+  },
+
   pharaoh(x) {
     // treasure glints around
     const glints = [[-6, 20], [16, 18], [-4, 6], [15, 4], [-7, 12]];

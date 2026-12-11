@@ -42,6 +42,7 @@ export type Status =
   | 'retired'
   | 'npc'
   | 'touched-grass'
+  | 'plot-twist'
   | 'pharaoh'
   | 'zombie'
   | 'skeleton'
@@ -85,6 +86,7 @@ export const STATUSES: Status[] = [
   'retired',
   'npc',
   'touched-grass',
+  'plot-twist',
   'ascended',
   'mythic',
   'pharaoh',
@@ -130,6 +132,7 @@ export const STATUS_INFO: Record<Status, { label: string; blurb: string; color: 
   retired: { label: 'Retired', blurb: 'Rocking chair, chamomile, still has opinions about microservices.', color: '#d6d3d1' },
   npc: { label: 'NPC', blurb: 'Perfectly balanced, perfectly average. Has one line of dialogue.', color: '#9ca3af' },
   'touched-grass': { label: 'Touched grass', blurb: 'Logged off. Found a field. Doing great, actually.', color: '#4ade80' },
+  'plot-twist': { label: 'Plot twist', blurb: 'Walked through a door marked "new career". Did not read the sign.', color: '#c4b5fd' },
   pharaoh: { label: 'Pharaoh', blurb: 'Died obscenely rich. Buried with the yacht, the RSUs and a crypto wallet.', color: '#fbbf24' },
   zombie: { label: 'Undead', blurb: 'Died in chaos, kept shipping anyway. Still replies to Slack.', color: '#86efac' },
   skeleton: { label: 'Bare bones', blurb: 'Ended early with nothing in the bank. Still rattling about the pivot that almost worked.', color: '#e7e5e4' },
@@ -165,6 +168,9 @@ export function statusOf(path: number[], state: LifeState = stateAt(path)): Stat
   }
   if (d === 1) return 'kid';
   if (d === 2) return 'teen';
+  // momentum: react to the choice that was just made
+  const prev = stateAt(path.slice(0, -1));
+  if (d >= 3 && prev.lane && state.lane && state.lane !== prev.lane && prev.visited.length === 1) return 'plot-twist';
   const m = state.money / d;
   const c = state.clout / d;
   const x = state.chaos / d;
