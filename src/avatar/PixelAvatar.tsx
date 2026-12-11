@@ -1,5 +1,6 @@
 import { useMemo, type CSSProperties } from 'react';
 import type { Lane } from '../content/types';
+import { endingSheet } from './endings';
 import { FRAME, FRAMES, hashSeed, spriteSheet } from './sprites';
 import { STATUS_INFO, type Status } from './status';
 
@@ -16,6 +17,7 @@ export function PixelAvatar({
   size = 64,
   className = '',
   title,
+  ending,
 }: {
   status: Status;
   lane: Lane | null;
@@ -23,8 +25,10 @@ export function PixelAvatar({
   size?: number;
   className?: string;
   title?: string;
+  /** Ending id: show that ending's portrait instead of the status look. */
+  ending?: string | null;
 }) {
-  const url = useMemo(() => spriteSheet(status, lane, seed), [status, lane, seed]);
+  const url = useMemo(() => (ending ? endingSheet(ending, seed) : spriteSheet(status, lane, seed)), [ending, status, lane, seed]);
   // desync crowds: each avatar starts its idle loop at a different frame
   const delay = useMemo(() => -((hashSeed(seed) % FRAMES) * 0.16), [seed]);
   const label = title ?? STATUS_INFO[status].label;

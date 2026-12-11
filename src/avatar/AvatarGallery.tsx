@@ -1,3 +1,4 @@
+import { ENDINGS } from '../content/core';
 import { LANE_INFO, LANES } from '../content/types';
 import { PixelAvatar } from './PixelAvatar';
 import { spriteSheet } from './sprites';
@@ -34,6 +35,28 @@ export function AvatarGallery() {
           </div>
         ))}
       </div>
+
+      <h2 className="text-lg font-semibold mb-1">All {ENDINGS.length} endings</h2>
+      <p className="text-xs text-zinc-500 mb-3">Every ending has its own portrait. Hover for the title.</p>
+      {(['secret', 'early', 'full'] as const).map((kind) => (
+        <div key={kind} className="mb-6">
+          <h3 className="text-sm font-semibold text-zinc-300 mb-1 capitalize">
+            {kind} ({ENDINGS.filter((e) => e.kind === kind).length})
+          </h3>
+          {(kind === 'secret' ? [null] : LANES).map((lane) => (
+            <div key={lane ?? 'all'} className="flex flex-wrap gap-0.5 mb-1 items-center">
+              {lane && (
+                <span className="w-20 text-xs shrink-0" style={{ color: LANE_INFO[lane].color }}>
+                  {LANE_INFO[lane].label}
+                </span>
+              )}
+              {ENDINGS.filter((e) => e.kind === kind && (lane === null || e.lane === lane)).map((e) => (
+                <PixelAvatar key={e.id} status="ghost" lane={e.lane ?? null} seed="gallery" ending={e.id} size={kind === 'full' ? 32 : 64} title={`${e.emoji} ${e.title}`} />
+              ))}
+            </div>
+          ))}
+        </div>
+      ))}
 
       <h2 className="text-lg font-semibold mb-2">By lane and seed</h2>
       <div className="space-y-2">

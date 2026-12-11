@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import type { LifeState } from './content/engine';
+import { stateAt, type LifeState } from './content/engine';
+import { ENDING_BY_ID } from './content/core';
 import { LANE_INFO, STAGES, type Lane } from './content/types';
 import { PixelAvatar } from './avatar/PixelAvatar';
 import { statusOf, type Status } from './avatar/status';
@@ -22,13 +23,14 @@ export function fmtMoney(v: number): string {
  */
 export function Avatar({ lane, depth, size = 56, path, seed, lifeSeed = 0 }: { lane: Lane | null; depth: number; size?: number; path?: number[]; seed?: string; lifeSeed?: number }) {
   const status: Status = path ? statusOf(path, undefined, lifeSeed) : depth === 0 ? 'newborn' : 'grinding';
+  const endingId = path ? stateAt(path, lifeSeed).endingId : null;
   const inner = size - 8 >= 32 ? Math.floor((size - 8) / 32) * 32 : size - 8;
   return (
     <div
       className="pixel-frame shrink-0 grid place-items-center bg-black"
       style={{ width: size, height: size, borderColor: lane ? LANE_INFO[lane].color : '#3ecf8e' }}
     >
-      <PixelAvatar status={status} lane={lane} seed={seed ?? (path ? path.join('') : '')} size={inner} />
+      <PixelAvatar status={status} lane={lane} seed={seed ?? (path ? path.join('') : '')} size={inner} ending={endingId} title={endingId ? ENDING_BY_ID[endingId]?.title : undefined} />
     </div>
   );
 }
