@@ -38,6 +38,7 @@ export type Status =
   | 'burnt-out'
   | 'struggling'
   | 'broke'
+  | 'nomad'
   | 'pharaoh'
   | 'zombie'
   | 'skeleton'
@@ -77,6 +78,7 @@ export const STATUSES: Status[] = [
   'gpu-baron',
   'spray-and-pray',
   'supplement-mogul',
+  'nomad',
   'ascended',
   'mythic',
   'pharaoh',
@@ -118,6 +120,7 @@ export const STATUS_INFO: Record<Status, { label: string; blurb: string; color: 
   'spray-and-pray': { label: 'Spray & pray', blurb: '900 checks, 900 pre-revenue startups. Term sheets fly like confetti.', color: '#bbf7d0' },
   'supplement-mogul': { label: 'Supplement mogul', blurb: '$300 a bottle, mostly vibes. Use code LONGEVITY at checkout.', color: '#f0abfc' },
   mythic: { label: 'Mythic', blurb: 'Found a secret ending. Nobody will believe you. The cape is real though.', color: '#c084fc' },
+  nomad: { label: 'Career nomad', blurb: 'Three industries, two visas, one backpack. "Exploring what\'s next."', color: '#fdba74' },
   pharaoh: { label: 'Pharaoh', blurb: 'Died obscenely rich. Buried with the yacht, the RSUs and a crypto wallet.', color: '#fbbf24' },
   zombie: { label: 'Undead', blurb: 'Died in chaos, kept shipping anyway. Still replies to Slack.', color: '#86efac' },
   skeleton: { label: 'Bare bones', blurb: 'Ended early with nothing in the bank. Still rattling about the pivot that almost worked.', color: '#e7e5e4' },
@@ -160,6 +163,7 @@ export function statusOf(path: number[], state: LifeState = stateAt(path)): Stat
   if (x >= 1.3 && m + c < 1.2) return 'burnt-out';
   if (d >= 8 && x >= 1.25) return 'midlife-crisis';
   if (d >= 8 && m + c >= 2) return 'silver-fox';
+  if (state.visited.length >= 3) return 'nomad';
   // lane flavour when the top stat is running hot and clearly leads
   const rates: Record<Stat, number> = { money: m, clout: c, chaos: x };
   const [top, second] = (Object.keys(rates) as Stat[]).sort((a, b) => rates[b] - rates[a]);

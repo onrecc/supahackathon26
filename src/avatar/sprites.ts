@@ -1103,6 +1103,31 @@ const DRAW: Record<Status, Draw> = {
     sparkle(x.g, y.ox + [-3, 14, 5, -2, 13][x.f], y.oy + [0, 2, -4, 6, -2][x.f], x.f % 2 === 0, '#f5d0fe');
   },
 
+  nomad(x) {
+    shadow(x);
+    // huge backpack behind, bedroll on top
+    const bp = { b: '#a16207', B: '#78350f', r: '#16a34a', R: '#166534' };
+    x.g.art(['.rrrrrrrrrrrr.', 'rRrRrRrRrRrRrR', '.rrrrrrrrrrrr.'], x.ox - 1, x.oy + x.dy + 6, bp);
+    x.g.rect(x.ox - 1, x.oy + x.dy + 9, 14, 8, bp.b);
+    x.g.rect(x.ox - 1, x.oy + x.dy + 13, 14, 1, bp.B);
+    // walk cycle: legs alternate
+    const p = pal(x.look);
+    x.g.art(TORSO, x.ox, x.oy + 10 + x.dy, p);
+    const step = [0, 1, 0, -1, 0][x.f];
+    x.g.art(['..oppo', '..offo', '..oooo'], x.ox + step, x.oy + 16, p);
+    x.g.art(['oppo..', 'offo..', 'oooo..'], x.ox + 6 - step, x.oy + 16, p);
+    x.g.art(HEAD, x.ox, x.oy + x.dy, p);
+    // bucket hat
+    for (let i = 2; i <= 9; i++) at(x, i, 0, '#d6b37a'), at(x, i, 1, '#d6b37a');
+    for (let i = 0; i <= 11; i++) at(x, i, 2, '#a68a5b');
+    eyes.normal(x);
+    mouths.smile(x);
+    // straps + map flapping in hand
+    at(x, 3, 10, bp.B), at(x, 3, 11, bp.B), at(x, 8, 10, bp.B), at(x, 8, 11, bp.B);
+    const mp = { m: '#fef3c7', l: '#60a5fa', g: C.green, r: C.red };
+    x.g.art(x.f % 2 ? ['mmmm', 'mlgm', 'mgrm'] : ['mmmm.', 'mlgmm', 'mgrm.'], x.ox + 12, x.oy + x.dy + 11, mp);
+  },
+
   pharaoh(x) {
     // treasure glints around
     const glints = [[-6, 20], [16, 18], [-4, 6], [15, 4], [-7, 12]];
