@@ -1,0 +1,573 @@
+import type { Lane } from '../content/types';
+import { LANE_INFO } from '../content/types';
+import type { Status } from './status';
+
+/**
+ * Procedural pixel-art avatars. Every status is a 32x32 character with a
+ * 5-frame idle loop, built from small ASCII layers (body, face, props, FX)
+ * and baked once into a horizontal sprite sheet (160x32) per
+ * status + lane + seed. The seed picks skin tone and hair colour so other
+ * players' avatars look different.
+ */
+
+export const FRAME = 32;
+export const FRAMES = 5;
+
+type Px = string | null;
+type Pal = Record<string, Px>;
+
+class Grid {
+  g: Px[][] = Array.from({ length: FRAME }, () => Array<Px>(FRAME).fill(null));
+  set(x: number, y: number, c: Px) {
+    if (x >= 0 && y >= 0 && x < FRAME && y < FRAME) this.g[y][x] = c;
+  }
+  rect(x: number, y: number, w: number, h: number, c: Px) {
+    for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) this.set(x + i, y + j, c);
+  }
+  /** Paint ASCII art. '.' is transparent; every other char is looked up in pal. */
+  art(rows: string[], x: number, y: number, pal: Pal) {
+    rows.forEach((r, j) =>
+      [...r].forEach((ch, i) => {
+        if (ch === '.') return;
+        if (!(ch in pal)) throw new Error(`pixel avatar: no colour for "${ch}"`);
+        this.set(x + i, y + j, pal[ch]);
+      }),
+    );
+  }
+}
+
+// ---------------------------------------------------------------- colours
+
+const OUT = '#1b1424';
+const C = {
+  white: '#f8fafc',
+  eye: '#1b1424',
+  blush: '#f9a8b8',
+  mouth: '#8b2942',
+  gold: '#facc15',
+  goldD: '#ca8a04',
+  red: '#ef4444',
+  orange: '#f97316',
+  blue: '#7dd3fc',
+  blueD: '#38bdf8',
+  green: '#4ade80',
+  greenD: '#15803d',
+  pink: '#f472b6',
+  pinkD: '#db2777',
+  grey: '#d4d4d8',
+  cloud: '#a1a1aa',
+  cloudD: '#71717a',
+  smoke: 'rgba(212,212,216,0.65)',
+  shadow: 'rgba(0,0,0,0.35)',
+  pants: '#2f3554',
+  pantsD: '#232842',
+  shoe: '#16131c',
+  brown: '#92603a',
+};
+
+const SKINS: [string, string][] = [
+  ['#f6d1ae', '#e2a982'],
+  ['#e8b48a', '#c98d64'],
+  ['#c58a5f', '#a26c45'],
+  ['#8f5d3b', '#70462b'],
+  ['#ffe0c2', '#efbf98'],
+];
+const HAIRS: [string, string][] = [
+  ['#2a1d17', '#170f0b'],
+  ['#6b4226', '#4a2c18'],
+  ['#e2b34a', '#b8892c'],
+  ['#b5482d', '#8a321e'],
+  ['#3b3f58', '#262a3d'],
+  ['#2f8f9d', '#1f6670'],
+  ['#d04a8a', '#9e3366'],
+];
+
+function hex(c: string) {
+  const n = parseInt(c.slice(1), 16);
+  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+}
+function mix(a: string, b: string, t: number) {
+  const A = hex(a);
+  const B = hex(b);
+  return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * t).toString(16).padStart(2, '0')).join('');
+}
+const darken = (c: string, t = 0.25) => mix(c, '#000000', t);
+
+export function hashSeed(s: string): number {
+  let h = 2166136261;
+  for (let i = 0; i < s.length; i++) {
+    h ^= s.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return h >>> 0;
+}
+
+// ---------------------------------------------------------------- art
+
+/** Base character, 12 wide. Rows 0-9 head, 10-15 torso, 16-18 legs. */
+const HEAD = [
+  '...oooooo...',
+  '..ohhhhhho..',
+  '.ohhhhhhhHo.',
+  '.ohhsssshHo.',
+  '.osssssssso.',
+  '.osssssssso.',
+  '.osssssssSo.',
+  '.osssssssSo.',
+  '..osssssSo..',
+  '...oooooo...',
+];
+const TORSO = [
+  '..occsscco..',
+  '.occcccccCo.',
+  'occcccccccCo',
+  'ocoCcccccoCo',
+  'osocccccCoso',
+  '.oopppppPoo.',
+];
+const LEGS = ['..oppooPpo..', '..offooffo..', '..oooooooo..'];
+
+const BABY = [
+  '.....oo.....',
+  '....ohho....',
+  '..oooooooo..',
+  '.osssssssso.',
+  '.osssssssSo.',
+  '.osssssssSo.',
+  '.osssssssSo.',
+  '.osssssssSo.',
+  '..osssssSo..',
+  '...oooooo...',
+  '..owwwwwWo..',
+  '.owwwwwwwWo.',
+  'osowwwwwWoso',
+  '.oowwwwwWoo.',
+  '..ossoosso..',
+  '..oooooooo..',
+];
+
+const GHOST_BODY = [
+  '...oooooo...',
+  '..owwwwwwo..',
+  '.owwwwwwwWo.',
+  '.owwwwwwwWo.',
+  '.owwwwwwwWo.',
+  '.owwwwwwwWo.',
+  'oowwwwwwwWoo',
+  'owowwwwwwWoW',
+  '.owwwwwwwWo.',
+  '.owwwwwwwWo.',
+  '.owwwwwwwWo.',
+];
+const GHOST_HEM = [
+  ['.owwowwowWo.', '..oo.oo.oo..'],
+  ['.oowwowwoWo.', '...oo.oo.oo.'],
+  ['.owowwowwWo.', '..o.oo.oo.o.'],
+];
+
+const CROWN = ['y..yy..y', 'yy.yy.yy', 'yyyyyyyy', 'YYrYYbYY'];
+const HALO = ['.yyyy.', 'y....y', '.yyyy.'];
+const WING = ['...oo', '..owo', '.owwo', 'owwwo', 'owwo.', '.oo..'];
+const HEART = ['k.k', 'kkk', '.k.'];
+const CLOUD = ['...zzzz.....', '.zzzzzzzzz..', 'zzzzzzzzzzzz', '.ZZZZZZZZZZ.'];
+const BATTERY = ['ooooooo.', 'or....oo', 'or....oo', 'ooooooo.'];
+const FLAMES = [
+  ['.n..', '.nn.', 'nyn.', 'nyyn', 'nyyn', '.nn.'],
+  ['..n.', '.nn.', '.nyn', 'nyyn', 'nyyn', '.nn.'],
+  ['....', '.n..', 'nnn.', 'nyyn', 'nyyn', '.nn.'],
+];
+const BILL = ['ggggg', 'gGwGg', 'ggggg'];
+
+const mirror = (rows: string[]) => rows.map((r) => [...r].reverse().join(''));
+
+// ---------------------------------------------------------------- frame state
+
+interface Look {
+  skin: [string, string];
+  hair: [string, string];
+  shirt: string;
+}
+
+interface Ctx {
+  g: Grid;
+  f: number; // frame 0..4
+  look: Look;
+  ox: number; // character origin (top-left of HEAD art)
+  oy: number;
+  dy: number; // upper-body bob
+}
+
+const BOB = [0, 0, 1, 1, 0];
+const FLOAT = [0, -1, -2, -1, 0];
+
+function pal(look: Look, over: Pal = {}): Pal {
+  return {
+    o: OUT,
+    s: look.skin[0],
+    S: look.skin[1],
+    h: look.hair[0],
+    H: look.hair[1],
+    c: look.shirt,
+    C: darken(look.shirt),
+    p: C.pants,
+    P: C.pantsD,
+    f: C.shoe,
+    w: C.white,
+    ...over,
+  };
+}
+
+/** Set a pixel relative to the character's head origin (moves with the bob). */
+function at(x: Ctx, px: number, py: number, c: Px) {
+  x.g.set(x.ox + px, x.oy + x.dy + py, c);
+}
+
+function shadow(x: Ctx, width = 8, y = 29) {
+  const left = x.ox + 6 - Math.floor(width / 2);
+  x.g.rect(left, y, width, 1, C.shadow);
+}
+
+function drawBody(x: Ctx, p: Pal, legsDy = 0) {
+  x.g.art(LEGS, x.ox, x.oy + 16 + legsDy, p);
+  x.g.art(TORSO, x.ox, x.oy + 10 + x.dy, p);
+  x.g.art(HEAD, x.ox, x.oy + x.dy, p);
+}
+
+// ---------------------------------------------------------------- faces
+
+const eyes = {
+  normal(x: Ctx, dx = 0) {
+    if (x.f === 4) {
+      at(x, 2 + dx, 5, C.eye), at(x, 3 + dx, 5, C.eye), at(x, 7 + dx, 5, C.eye), at(x, 8 + dx, 5, C.eye);
+      return;
+    }
+    for (const ex of [3, 8]) at(x, ex + dx, 4, C.eye), at(x, ex + dx, 5, C.eye);
+  },
+  happy(x: Ctx) {
+    for (const ex of [3, 8]) at(x, ex - 1, 5, C.eye), at(x, ex, 4, C.eye), at(x, ex + 1, 5, C.eye);
+  },
+  sad(x: Ctx) {
+    at(x, 3, 5, C.eye), at(x, 4, 4, C.eye), at(x, 8, 5, C.eye), at(x, 7, 4, C.eye);
+  },
+  focused(x: Ctx) {
+    for (const ex of [3, 8]) {
+      at(x, ex - 1, 4, x.look.hair[1]), at(x, ex, 4, x.look.hair[1]), at(x, ex + 1, 4, x.look.hair[1]);
+      at(x, ex, 5, x.f === 4 ? x.look.skin[1] : C.eye);
+    }
+  },
+  tired(x: Ctx) {
+    for (const ex of [3, 8]) {
+      at(x, ex - 1, 4, x.look.skin[1]), at(x, ex, 4, x.look.skin[1]), at(x, ex + 1, 4, x.look.skin[1]);
+      at(x, ex, 5, C.eye);
+      at(x, ex, 6, '#8b7aa8');
+    }
+  },
+  spiral(x: Ctx) {
+    const ring: [number, number][] = [[0, 0], [1, 0], [2, 0], [2, 1], [2, 2], [1, 2], [0, 2], [0, 1]];
+    for (const ex of [2, 7]) {
+      ring.forEach(([rx, ry], i) => {
+        const gap = (i - x.f * 2 + 16) % 8;
+        at(x, ex + rx, 4 + ry, gap < 2 ? C.white : C.eye);
+      });
+      at(x, ex + 1, 5, C.white);
+    }
+  },
+  shades(x: Ctx) {
+    for (let i = 1; i <= 10; i++) at(x, i, 4, OUT);
+    for (const ex of [2, 7]) for (let i = 0; i < 3; i++) at(x, ex + i, 5, '#0b0b12');
+    const glint = [3, 3, 8, 8, -1][x.f];
+    if (glint > 0) at(x, glint, 5, C.white);
+  },
+};
+
+const mouths = {
+  smile(x: Ctx) {
+    at(x, 4, 6, C.eye), at(x, 5, 7, C.eye), at(x, 6, 7, C.eye), at(x, 7, 6, C.eye);
+  },
+  smirk(x: Ctx) {
+    at(x, 5, 7, C.eye), at(x, 6, 7, C.eye), at(x, 7, 6, C.eye);
+  },
+  grin(x: Ctx) {
+    for (let i = 4; i <= 7; i++) at(x, i, 6, C.mouth);
+    at(x, 5, 6, C.white), at(x, 6, 6, C.white);
+    at(x, 5, 7, C.mouth), at(x, 6, 7, C.mouth);
+  },
+  manic(x: Ctx) {
+    at(x, 3, 6, C.eye), at(x, 8, 6, C.eye);
+    for (let i = 4; i <= 7; i++) at(x, i, 7, (i + x.f) % 2 ? C.white : C.eye);
+  },
+  flat(x: Ctx) {
+    at(x, 5, 7, C.eye), at(x, 6, 7, C.eye);
+  },
+  frown(x: Ctx) {
+    at(x, 4, 7, C.eye), at(x, 5, 6, C.eye), at(x, 6, 6, C.eye), at(x, 7, 7, C.eye);
+  },
+};
+
+function blush(x: Ctx) {
+  at(x, 2, 6, C.blush), at(x, 9, 6, C.blush);
+}
+
+function sparkle(g: Grid, cx: number, cy: number, big: boolean, c = C.white) {
+  g.set(cx, cy, c);
+  g.set(cx - 1, cy, c), g.set(cx + 1, cy, c), g.set(cx, cy - 1, c), g.set(cx, cy + 1, c);
+  if (big) g.set(cx - 2, cy, c), g.set(cx + 2, cy, c), g.set(cx, cy - 2, c), g.set(cx, cy + 2, c);
+}
+
+// ---------------------------------------------------------------- statuses
+
+type Draw = (x: Ctx) => void;
+
+const DRAW: Record<Status, Draw> = {
+  newborn(x) {
+    const p = pal(x.look, { w: mix(x.look.shirt, '#ffffff', 0.65), W: mix(x.look.shirt, '#ffffff', 0.35) });
+    const rock = [0, 1, 1, 0, 0][x.f];
+    shadow(x, 8);
+    x.oy = 14;
+    x.dy = rock;
+    x.g.art(BABY, x.ox, x.oy + x.dy, p);
+    const b = { ...x, oy: x.oy + 3 };
+    if (x.f === 4) at(b, 3, 3, C.eye), at(b, 8, 3, C.eye);
+    else for (const ex of [3, 8]) at(b, ex, 2, C.eye), at(b, ex, 3, C.eye);
+    at(b, 2, 4, C.blush), at(b, 9, 4, C.blush);
+    for (let i = 4; i <= 7; i++) at(b, i, 5, C.pink);
+    at(b, 5, 6, C.pinkD), at(b, 6, 6, C.pinkD);
+    // floating heart
+    if (x.f < 4) x.g.art(HEART, 24, 12 - x.f * 2, { k: x.f === 3 ? C.blush : C.pink });
+  },
+
+  grinding(x) {
+    shadow(x);
+    drawBody(x, pal(x.look));
+    eyes.focused(x);
+    mouths.flat(x);
+    // laptop held in front of torso, lid facing out, sticker in lane colour
+    x.g.rect(x.ox + 1, x.oy + x.dy + 12, 10, 4, '#9ca3af');
+    x.g.rect(x.ox + 1, x.oy + x.dy + 15, 10, 1, '#6b7280');
+    x.g.rect(x.ox + 5, x.oy + x.dy + 13, 2, 1, x.look.shirt);
+    if (x.f % 2 === 0) x.g.set(x.ox + 9, x.oy + x.dy + 13, C.green);
+    // sweat drop
+    if (x.f < 4) x.g.art(['q', 'Q'], x.ox + 11, x.oy + x.dy + 2 + x.f, { q: C.blue, Q: C.blueD });
+    // loading bar that never finishes
+    x.g.art(['oooooooooo', 'o........o', 'oooooooooo'], x.ox + 1, x.oy - 5, { o: C.grey });
+    x.g.rect(x.ox + 2, x.oy - 4, Math.min(8, 2 + x.f * 2), 1, x.look.shirt);
+  },
+
+  loaded(x) {
+    shadow(x);
+    // floating bill behind
+    const bf = [0, -1, -1, 0, 1][x.f];
+    x.g.art(BILL, x.ox - 6, x.oy + 7 + bf, { g: C.green, G: C.greenD, w: '#bbf7d0' });
+    drawBody(x, pal(x.look));
+    eyes.shades(x);
+    mouths.smirk(x);
+    // gold chain
+    for (const [px, py] of [[3, 10], [8, 10], [4, 11], [7, 11], [5, 12], [6, 12]]) at(x, px, py, C.gold);
+    at(x, 5, 13, C.goldD), at(x, 6, 13, C.goldD);
+    // spinning coin
+    const w = [4, 2, 1, 2, 4][x.f];
+    const cx = x.ox + 16 - Math.floor(w / 2);
+    const cy = x.oy + 3 + [0, -1, -1, 0, 0][x.f];
+    x.g.rect(cx, cy, w, 4, C.gold);
+    x.g.rect(cx, cy + 3, w, 1, C.goldD);
+    if (w === 4) x.g.rect(cx + 1, cy + 1, 2, 1, C.goldD), x.g.set(cx, cy, '#fef08a');
+  },
+
+  famous(x) {
+    shadow(x);
+    // hearts drifting up on the left
+    for (const [phase, hx] of [[0, x.ox - 5], [2, x.ox - 2]] as const) {
+      const t = (x.f + phase) % 5;
+      x.g.art(HEART, hx, x.oy + 10 - t * 2, { k: t === 4 ? C.blush : C.pink });
+    }
+    drawBody(x, pal(x.look));
+    if (x.f === 2 || x.f === 3) {
+      at(x, 3, 4, C.eye), at(x, 3, 5, C.eye);
+      at(x, 7, 5, C.eye), at(x, 8, 5, C.eye), at(x, 9, 5, C.eye);
+    } else eyes.normal(x);
+    mouths.smile(x);
+    blush(x);
+    // phone raised in the right hand
+    x.g.art(['oo', 'qq', 'qq', 'oo'], x.ox + 11, x.oy + x.dy + 10, { o: '#27272a', q: C.blue });
+    if (x.f === 1) sparkle(x.g, x.ox + 12, x.oy + x.dy + 8, true);
+    if (x.f === 2) sparkle(x.g, x.ox + 12, x.oy + x.dy + 8, false, '#fef9c3');
+  },
+
+  thriving(x) {
+    // confetti falling behind the character, wraps every 5 frames
+    const bits: [number, number, string][] = [
+      [3, 0, C.pink], [8, 4, C.gold], [24, 2, C.blue], [27, 6, C.green], [6, 8, C.orange], [21, 9, C.pink], [13, 1, C.green], [18, 5, C.gold],
+    ];
+    for (const [bx, by, c] of bits) {
+      const y = (by + x.f * 2) % 10;
+      x.g.set(bx, y + 1, c);
+      x.g.set(bx + ((y >> 1) % 2), y + 2, c);
+    }
+    shadow(x);
+    drawBody(x, pal(x.look));
+    eyes.happy(x);
+    mouths.grin(x);
+    blush(x);
+    x.g.art(CROWN, x.ox + 2, x.oy + x.dy - 3, { y: C.gold, Y: C.goldD, r: C.red, b: C.blueD });
+    const tw = [[0, -4], [7, -4], [3, -5], [-1, -1], [10, -2]][x.f];
+    sparkle(x.g, x.ox + 2 + tw[0], x.oy + x.dy + tw[1], x.f % 2 === 0);
+  },
+
+  unhinged(x) {
+    shadow(x, 10);
+    const order = [0, 1, 2, 1, 0];
+    const fp = { n: C.orange, y: C.gold };
+    x.g.art(FLAMES[order[x.f]], x.ox - 4, x.oy + 13, fp);
+    x.g.art(mirror(FLAMES[order[(x.f + 2) % 5]]), x.ox + 12, x.oy + 13, fp);
+    drawBody(x, pal(x.look));
+    // wild hair spikes
+    const spikes =
+      x.f % 2 === 0
+        ? [[1, 0], [0, -1], [4, -1], [4, -2], [7, -1], [8, -2], [10, 1], [11, 0]]
+        : [[1, 0], [1, -1], [4, -1], [3, -2], [7, -1], [7, -2], [10, 1], [11, 1]];
+    for (const [sx, sy] of spikes) at(x, sx, sy, x.look.hair[0]);
+    eyes.spiral(x);
+    mouths.manic(x);
+    // little "!?" pop
+    if (x.f >= 2) {
+      x.g.rect(x.ox + 13, x.oy - 4 + x.dy, 1, 3, C.gold);
+      x.g.set(x.ox + 13, x.oy + x.dy, C.gold);
+    }
+  },
+
+  'burnt-out'(x) {
+    const look = { ...x.look, shirt: mix(x.look.shirt, '#6b7280', 0.65), skin: [mix(x.look.skin[0], '#a1a1aa', 0.25), mix(x.look.skin[1], '#a1a1aa', 0.25)] as [string, string] };
+    const y = { ...x, look, dy: [1, 1, 2, 2, 1][x.f] };
+    shadow(y);
+    drawBody(y, pal(look));
+    eyes.tired(y);
+    mouths.flat(y);
+    at(y, 4, 7, C.eye);
+    // coffee in hand
+    x.g.art(['www', 'wbw', 'ww.'], x.ox + 11, x.oy + y.dy + 13, { w: C.white, b: C.brown });
+    // battery at 3%, blinking
+    x.g.art(BATTERY, x.ox + 2, x.oy - 6, { o: C.grey, r: x.f < 3 ? C.red : null });
+    // smoke wisps rising from the head
+    for (const ph of [0, 2.5]) {
+      const t = (x.f + ph) % 5;
+      const sx = x.ox + 10 + (t > 2 ? 1 : 0);
+      const sy = x.oy + y.dy - 1 - Math.round(t * 1.2);
+      x.g.set(sx, sy, C.smoke);
+      if (t < 3) x.g.set(sx + 1, sy, C.smoke);
+    }
+  },
+
+  struggling(x) {
+    shadow(x);
+    drawBody(x, pal(x.look));
+    eyes.sad(x);
+    mouths.frown(x);
+    if (x.f >= 2) at(x, 2, 5 + (x.f - 2), C.blue);
+    // personal rain cloud
+    const cy = x.oy - 10;
+    x.g.art(CLOUD, x.ox, cy, { z: C.cloud, Z: C.cloudD });
+    for (const [dx, ph] of [[2, 0], [5, 3], [8, 1], [10, 4]]) {
+      const t = (x.f + ph) % 5;
+      x.g.rect(x.ox + dx, cy + 4 + t, 1, 2, C.blueD);
+    }
+  },
+
+  broke(x) {
+    shadow(x);
+    drawBody(x, pal(x.look));
+    // patch + pockets turned out
+    at(x, 3, 12, C.brown), at(x, 4, 12, C.brown), at(x, 3, 13, C.brown), at(x, 4, 13, '#c08457');
+    x.g.rect(x.ox + 2, x.oy + 15, 1, 2, '#e7e5e4');
+    x.g.rect(x.ox + 9, x.oy + 15, 1, 2, '#e7e5e4');
+    // eyes follow the moth
+    eyes.normal(x, 1);
+    mouths.flat(x);
+    at(x, 7, 7, C.eye);
+    const path = [[13, 1], [14, -1], [12, -3], [9, -3], [11, 0]][x.f];
+    const mx = x.ox + path[0];
+    const my = x.oy + path[1];
+    const wing = '#e7e5e4';
+    const body = '#a8a29e';
+    if (x.f % 2 === 0) x.g.art(['w.w', '.b.'], mx, my, { w: wing, b: body });
+    else x.g.art(['.b.', 'w.w'], mx, my, { w: wing, b: body });
+  },
+
+  ghost(x) {
+    const fl = FLOAT[x.f];
+    shadow(x, [8, 7, 6, 7, 8][x.f]);
+    const p = { o: '#4c4a6b', w: '#eef0ff', W: '#c6c9ea' };
+    const top = x.oy + 3 + fl;
+    x.g.art(GHOST_BODY, x.ox, top, p);
+    x.g.art(GHOST_HEM[[0, 1, 2, 1, 0][x.f]], x.ox, top + GHOST_BODY.length, p);
+    const gx = { ...x, oy: top, dy: 0 };
+    for (const ex of [3, 7]) {
+      at(gx, ex, 3, '#2a2540'), at(gx, ex + 1, 3, '#2a2540'), at(gx, ex, 4, '#2a2540'), at(gx, ex + 1, 4, '#2a2540');
+      if (x.f !== 4) at(gx, ex, 3, C.white);
+      else at(gx, ex, 3, '#2a2540');
+    }
+    at(gx, 5, 6, '#2a2540'), at(gx, 6, 6, '#2a2540'), at(gx, 5, 7, '#2a2540'), at(gx, 6, 7, '#2a2540');
+    at(gx, 2, 5, C.blush), at(gx, 9, 5, C.blush);
+    // lane-coloured bowtie so ghosts keep their identity
+    at(gx, 5, 9, x.look.shirt), at(gx, 6, 9, x.look.shirt), at(gx, 4, 9, darken(x.look.shirt)), at(gx, 7, 9, darken(x.look.shirt));
+  },
+
+  ascended(x) {
+    const fl = FLOAT[x.f];
+    shadow(x, [8, 7, 6, 7, 8][x.f]);
+    const y = { ...x, oy: x.oy - 1 + fl, dy: 0 };
+    // wings flap behind the body
+    const wy = y.oy + 9 + [0, -1, -2, -1, 0][x.f];
+    const wp = { o: '#a5b4fc', w: C.white };
+    x.g.art(WING, y.ox - 4, wy, wp);
+    x.g.art(mirror(WING), y.ox + 11, wy, wp);
+    drawBody(y, pal(x.look));
+    eyes.happy(y);
+    mouths.smile(y);
+    blush(y);
+    x.g.art(HALO, y.ox + 3, y.oy - 4 + [0, 0, -1, -1, 0][x.f], { y: C.gold });
+    if (x.f === 1 || x.f === 3) sparkle(x.g, y.ox + (x.f === 1 ? -2 : 14), y.oy + 2, false, '#fef9c3');
+  },
+};
+
+// ---------------------------------------------------------------- baking
+
+function lookFor(lane: Lane | null, seed: string): Look {
+  const h = hashSeed(seed || 'you');
+  return {
+    skin: SKINS[h % SKINS.length],
+    hair: HAIRS[(h >>> 8) % HAIRS.length],
+    shirt: lane ? LANE_INFO[lane].color : '#9ca3af',
+  };
+}
+
+export function frameGrid(status: Status, lane: Lane | null, seed: string, f: number): Px[][] {
+  const g = new Grid();
+  DRAW[status]({ g, f, look: lookFor(lane, seed), ox: 10, oy: 10, dy: BOB[f] });
+  return g.g;
+}
+
+const cache = new Map<string, string>();
+
+/** Data URL of a 160x32 PNG sprite sheet (5 frames, left to right). */
+export function spriteSheet(status: Status, lane: Lane | null, seed: string): string {
+  const key = `${status}|${lane}|${seed}`;
+  const hit = cache.get(key);
+  if (hit) return hit;
+  const canvas = document.createElement('canvas');
+  canvas.width = FRAME * FRAMES;
+  canvas.height = FRAME;
+  const ctx = canvas.getContext('2d')!;
+  for (let f = 0; f < FRAMES; f++) {
+    const grid = frameGrid(status, lane, seed, f);
+    for (let y = 0; y < FRAME; y++)
+      for (let x = 0; x < FRAME; x++) {
+        const c = grid[y][x];
+        if (!c) continue;
+        ctx.fillStyle = c;
+        ctx.fillRect(f * FRAME + x, y, 1, 1);
+      }
+  }
+  const url = canvas.toDataURL('image/png');
+  cache.set(key, url);
+  return url;
+}

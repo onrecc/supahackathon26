@@ -1,0 +1,53 @@
+import { LANE_INFO, LANES } from '../content/types';
+import { PixelAvatar } from './PixelAvatar';
+import { spriteSheet } from './sprites';
+import { STATUS_INFO, STATUSES } from './status';
+
+/** Every status x lane, for reviewing the art. Open the site with ?avatars */
+export function AvatarGallery() {
+  return (
+    <div className="fixed inset-0 overflow-y-auto thin-scroll p-6">
+      <h1 className="text-2xl font-bold">Pixel avatars</h1>
+      <p className="text-sm text-zinc-400 mb-6">11 statuses, 5-frame idle loops. Shirt = lane, skin/hair = seed.</p>
+
+      <div className="grid gap-4 grid-cols-[repeat(auto-fill,minmax(220px,1fr))] mb-10">
+        {STATUSES.map((s) => (
+          <div key={s} className="rounded-2xl border border-zinc-800 bg-zinc-900 p-4 flex flex-col items-center text-center">
+            <PixelAvatar status={s} lane="founder" seed="gallery" size={128} />
+            <div className="mt-2 font-semibold" style={{ color: STATUS_INFO[s].color }}>
+              {STATUS_INFO[s].label}
+            </div>
+            <div className="text-xs text-zinc-400">{STATUS_INFO[s].blurb}</div>
+            <a className="text-[10px] text-zinc-600 mt-2 hover:text-zinc-300" href={spriteSheet(s, 'founder', 'gallery')} download={`avatar-${s}.png`}>
+              sprite sheet ↓
+            </a>
+          </div>
+        ))}
+      </div>
+
+      <h2 className="text-lg font-semibold mb-2">Frames</h2>
+      <div className="grid gap-3 grid-cols-[repeat(auto-fill,minmax(500px,1fr))] mb-10">
+        {STATUSES.map((s) => (
+          <div key={s} className="flex items-center gap-3">
+            <span className="w-24 text-xs text-zinc-400">{STATUS_INFO[s].label}</span>
+            <img src={spriteSheet(s, 'founder', 'gallery')} alt="" width={400} height={80} style={{ imageRendering: 'pixelated' }} className="bg-zinc-900 rounded" />
+          </div>
+        ))}
+      </div>
+
+      <h2 className="text-lg font-semibold mb-2">By lane and seed</h2>
+      <div className="space-y-2">
+        {LANES.map((lane) => (
+          <div key={lane} className="flex items-center gap-1 flex-wrap">
+            <span className="w-20 text-xs" style={{ color: LANE_INFO[lane].color }}>
+              {LANE_INFO[lane].label}
+            </span>
+            {STATUSES.map((s, i) => (
+              <PixelAvatar key={s} status={s} lane={lane} seed={`${lane}-${i}`} size={64} />
+            ))}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
