@@ -37,6 +37,7 @@ export type Status =
   | 'burnt-out'
   | 'struggling'
   | 'broke'
+  | 'zombie'
   | 'ghost'
   | 'ascended';
 
@@ -73,6 +74,7 @@ export const STATUSES: Status[] = [
   'spray-and-pray',
   'supplement-mogul',
   'ascended',
+  'zombie',
   'ghost',
 ];
 
@@ -108,6 +110,7 @@ export const STATUS_INFO: Record<Status, { label: string; blurb: string; color: 
   'gpu-baron': { label: 'GPU baron', blurb: 'Hoards compute like a dragon. The fans never stop. Neither does the power bill.', color: '#a3e635' },
   'spray-and-pray': { label: 'Spray & pray', blurb: '900 checks, 900 pre-revenue startups. Term sheets fly like confetti.', color: '#bbf7d0' },
   'supplement-mogul': { label: 'Supplement mogul', blurb: '$300 a bottle, mostly vibes. Use code LONGEVITY at checkout.', color: '#f0abfc' },
+  zombie: { label: 'Undead', blurb: 'Died in chaos, kept shipping anyway. Still replies to Slack.', color: '#86efac' },
   ghost: { label: 'Ghost', blurb: 'Life over. Still haunting LinkedIn.', color: '#e0e7ff' },
   ascended: { label: 'Ascended', blurb: 'Lived the whole thing and earned a halo for it.', color: '#fde68a' },
 };
@@ -128,8 +131,12 @@ export function statusOf(path: number[], state: LifeState = stateAt(path)): Stat
   if (d === 0) return 'newborn';
   if (state.endingId) {
     // early death or a modest full life -> ghost; a big full life -> halo
-    if (d < MAX_DEPTH) return 'ghost';
-    return (state.money + state.clout) / d >= 2.1 ? 'ascended' : 'ghost';
+    const dm = state.money / d;
+    const dc = state.clout / d;
+    const dx = state.chaos / d;
+    if (d >= MAX_DEPTH && dm + dc >= 2.1) return 'ascended';
+    if (dx >= 1.1 && dx >= dm && dx >= dc) return 'zombie';
+    return 'ghost';
   }
   if (d === 1) return 'kid';
   if (d === 2) return 'teen';

@@ -1080,6 +1080,34 @@ const DRAW: Record<Status, Draw> = {
     else x.g.art(['.b.', 'w.w'], mx, my, { w: wing, b: body });
   },
 
+  zombie(x) {
+    // shamble: lean side to side
+    const lean = [0, 1, 1, 0, -1][x.f];
+    const z = { ...x, ox: x.ox + lean };
+    shadow(x);
+    const look: Look = { ...x.look, skin: ['#9bbf8a', '#6f8f60'], shirt: mix(x.look.shirt, '#52525b', 0.45) };
+    const p = pal(look);
+    x.g.art(LEGS, x.ox, x.oy + 16, p);
+    x.g.art(TORSO, z.ox, z.oy + 10 + z.dy, p);
+    x.g.art(HEAD, z.ox, z.oy + z.dy, p);
+    // torn shirt edge
+    at(z, 3, 15, look.skin[0]), at(z, 6, 14, look.skin[0]), at(z, 8, 15, look.skin[1]);
+    // arms out front
+    for (const r of [11, 13]) {
+      for (let i = 11; i <= 13; i++) at(z, i, r, look.shirt);
+      at(z, 14, r, look.skin[0]), at(z, 15, r, look.skin[0]);
+    }
+    // mismatched eyes, stitched mouth
+    at(z, 3, 4, C.white), at(z, 3, 5, C.eye), at(z, 2, 4, C.white);
+    at(z, 8, 5, C.eye);
+    for (let i = 4; i <= 7; i++) at(z, i, 7, C.eye);
+    at(z, 5, 6, C.eye), at(z, 7, 8, C.eye);
+    // a fly keeps them company
+    const fp = [[-3, -2], [-1, -4], [2, -3], [0, -1], [-2, -1]][x.f];
+    x.g.set(z.ox + fp[0], z.oy + fp[1], '#18181b');
+    x.g.set(z.ox + fp[0] + (x.f % 2 ? 1 : -1), z.oy + fp[1] - 1, 'rgba(226,232,240,0.7)');
+  },
+
   ghost(x) {
     const fl = FLOAT[x.f];
     shadow(x, [8, 7, 6, 7, 8][x.f]);
