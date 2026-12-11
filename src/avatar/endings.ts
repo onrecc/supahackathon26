@@ -465,6 +465,141 @@ const EXIT_SCENES: Record<string, Scene> = {
     x.g.rect(3, 29, 26, 2, '#27272a');
     x.g.rect(3, 29, 5 + x.f * 5, 2, '#818cf8');
   },
+
+  // ---- wellness
+  'wellness-silent-retreat'(x) {
+    // meditating on a mountain top, mouth taped shut
+    x.g.art(
+      ['..........mmmmmmmmmmmm..........', '......mmmmmmmmmmmmmmmmmmmm......', '..mmmmmmmmmmmmmmmmmmmmmmmmmmmm..', 'mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm'],
+      0,
+      28,
+      { m: '#57534e' },
+    );
+    const y = { ...x, oy: x.oy + 2, dy: [0, 0, -1, -1, 0][x.f] };
+    DRAW.zen(y);
+    y.g.rect(y.ox + 3, y.oy + y.dy + 8, 6, 1, '#e7e5e4');
+    // a sign: no talking
+    x.g.art(['wwwww', 'w.r.w', 'wrrrw', 'w.r.w', 'wwwww'], 25, 6, { w: C.white, r: C.red });
+    x.g.rect(27, 11, 1, 6, C.brown);
+  },
+  'wellness-cold-plunge'(x) {
+    // frozen solid inside an ice cube in the tub
+    x.g.rect(2, 25, 28, 7, '#64748b');
+    x.g.rect(3, 25, 26, 2, '#7dd3fc');
+    // the ice block sits behind; its edges and glints go in front
+    x.g.rect(x.ox - 2, x.oy - 2, 16, 21, '#bae6fd');
+    const y = { ...x, dy: 0 };
+    const blue: Look = { ...x.look, skin: ['#bfdbfe', '#93c5fd'] };
+    drawBody({ ...y, look: blue }, pal(blue));
+    eyes.normal({ ...y, look: blue });
+    mouths.flat({ ...y, look: blue });
+    x.g.rect(x.ox - 2, x.oy - 2, 16, 1, '#e0f2fe');
+    x.g.rect(x.ox - 2, x.oy - 2, 1, 21, '#e0f2fe');
+    x.g.rect(x.ox + 13, x.oy - 2, 1, 21, '#7dd3fc');
+    for (let k = 0; k < 3; k++) x.g.set(x.ox - 1 + x.f * 3 + k, x.oy + x.f + 2 - k, C.white);
+    // snowflakes
+    for (let k = 0; k < 4; k++) x.g.set((k * 9 + 3) % 32, (k * 5 + x.f * 2) % 22, C.white);
+  },
+  'wellness-commune'(x) {
+    // fire in the middle, two members, you leading the drum circle
+    const fl = x.f % 2;
+    x.g.art(fl ? ['.r.', 'ryr', 'yyy'] : ['r..', 'ryr', 'yyy'], 15, 24, { r: C.orange, y: '#fde047' });
+    x.g.rect(13, 27, 7, 1, C.brown);
+    for (const [mx, col] of [[1, '#a3e635'], [25, '#f0abfc']] as const) {
+      x.g.rect(mx + 1, 19, 4, 4, '#e7c39f');
+      x.g.rect(mx, 18, 6, 2, '#78350f');
+      x.g.rect(mx, 23, 6, 5, col);
+      x.g.set(mx + 2, 21, C.eye);
+    }
+    const y = { ...x, oy: x.oy - 2 };
+    drawBody(y, pal(x.look));
+    eyes.happy(y);
+    mouths.grin(y);
+    // flower crown
+    for (let i = 1; i <= 10; i += 3) at(y, i, 0, [C.pink, C.gold, '#a78bfa', C.pink][(i - 1) / 3]);
+    // drum
+    x.g.rect(x.ox + 3, y.oy + y.dy + 14, 6, 3, '#b45309');
+    x.g.rect(x.ox + 3, y.oy + y.dy + 13 + (x.f % 2), 6, 1, '#fde68a');
+  },
+  'wellness-young-blood'(x) {
+    // IV bag of young blood, you looking suspiciously young
+    const young: Look = { ...x.look, hair: [x.look.hair[0], x.look.hair[1]] };
+    drawBody(x, pal(young));
+    eyes.happy(x);
+    mouths.smirk(x);
+    sparkle(x.g, x.ox + 12, x.oy + 2, x.f % 2 === 0, C.white);
+    x.g.rect(25, 3, 1, 4, '#a1a1aa');
+    x.g.rect(23, 7, 5, 7, '#fecaca');
+    x.g.rect(23, 9 + (x.f % 3), 5, 5 - (x.f % 3), C.red);
+    // the tube winds down to the arm
+    for (let i = 0; i < 8; i++) x.g.set(25 - Math.floor(i / 3), 14 + i, '#dc2626');
+    // birthday candle: counting backwards
+    x.g.art(['.y.', '.w.', '.w.', 'ccc'], 2, 20, { y: x.f % 2 ? C.orange : '#fde047', w: C.white, c: C.pink });
+  },
+  // ---- vc
+  'vc-subpoena'(x) {
+    drawBody(x, pal(x.look));
+    for (let r = 11; r <= 14; r++) for (const i of [3, 4, 7, 8]) at(x, i, r, '#6b7280');
+    eyes.sad(x);
+    mouths.flat(x);
+    // sweat drop
+    at(x, 10, 3 + (x.f % 3), '#7dd3fc');
+    // papers raining down
+    for (let k = 0; k < 4; k++) {
+      const px = (k * 8 + 1) % 30;
+      const py = (k * 7 + x.f * 3) % 26;
+      x.g.art(['www', 'wkw', 'www'], px, py, { w: C.white, k: '#71717a' });
+    }
+    // gavel slams
+    const up = x.f % 2;
+    x.g.rect(24, 22 - up * 2, 6, 3, C.brown);
+    x.g.rect(26, 25 - up * 2, 2, 4, '#78350f');
+  },
+  'vc-lp-revolt'(x) {
+    // angry LPs with pitchforks behind
+    for (const [lx, h] of [[0, 0], [24, 1]] as const) {
+      const ly = 14 + ((x.f + h) % 2);
+      x.g.rect(lx + 2, ly, 4, 4, '#d6b08c');
+      x.g.set(lx + 3, ly + 1, C.eye), x.g.set(lx + 5, ly + 1, C.eye);
+      x.g.rect(lx + 3, ly + 3, 2, 1, C.red);
+      x.g.rect(lx + 1, ly + 4, 6, 8, '#4b5563');
+      x.g.rect(lx + 7, ly - 6, 1, 18, C.brown);
+      x.g.art(['s.s.s', 'sssss'], lx + 5, ly - 8, { s: '#a1a1aa' });
+    }
+    drawBody(x, pal(x.look));
+    for (let r = 11; r <= 14; r++) for (const i of [3, 4, 7, 8]) at(x, i, r, '#6b7280');
+    for (const ex of [3, 8]) at(x, ex, 4, C.white), at(x, ex, 5, C.eye);
+    mouths.frown(x);
+    // the torch flickers
+    x.g.art(x.f % 2 ? ['.r', 'ry', 'y.'] : ['r.', 'ry', '.y'], 26, 2, { r: C.orange, y: '#fde047' });
+  },
+  'vc-family-office'(x) {
+    DRAW.kingmaker(x);
+    // a framed family portrait on the wall
+    x.g.rect(1, 2, 8, 7, C.gold);
+    x.g.rect(2, 3, 6, 5, '#1e293b');
+    x.g.rect(3, 5, 1, 2, '#e7c39f'), x.g.rect(5, 4, 1, 3, '#e7c39f'), x.g.rect(6, 6, 1, 1, '#e7c39f');
+  },
+  'vc-desert-city'(x) {
+    // sand dunes, a half-built city skyline
+    x.g.rect(0, 27, FRAME_W, 5, '#fbbf24');
+    x.g.art(['....dddd..........dddddd.......', '..dddddddd.....ddddddddddd.....'], 0, 25, { d: '#f59e0b' });
+    for (const [bx, h] of [[22, 10], [26, 14], [29, 7]] as const) {
+      x.g.rect(bx, 25 - h, 3, h, '#94a3b8');
+      for (let r = 25 - h + 1; r < 25; r += 2) x.g.set(bx + 1, r, '#fef08a');
+    }
+    // crane on top of the tallest tower
+    x.g.rect(27, 7, 1, 4, C.gold), x.g.rect(24, 7, 7, 1, C.gold);
+    x.g.set(24, 8 + (x.f % 3), '#a1a1aa');
+    const y = { ...x, ox: 6 };
+    drawBody(y, pal(x.look));
+    eyes.shades(y);
+    mouths.grin(y);
+    // blueprint roll
+    x.g.rect(y.ox + 11, y.oy + y.dy + 12, 5, 2, '#60a5fa');
+    // heat shimmer sun
+    x.g.art(['.yy.', 'yyyy', 'yyyy', '.yy.'], 2, 1, { y: x.f % 2 ? '#fde047' : '#facc15' });
+  },
 };
 
 function drawExit(exit: string, stat: Stat, lane: Lane | null, seed: string): Draw {
