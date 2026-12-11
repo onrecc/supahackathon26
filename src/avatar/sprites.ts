@@ -1223,6 +1223,26 @@ const DRAW: Record<Status, Draw> = {
     if (x.f >= 1) x.g.rect(y.ox + 13, x.oy - 3, 1, 3, C.white), x.g.set(y.ox + 13, x.oy + 1, C.white);
   },
 
+  jackpot(x) {
+    // coins raining, wrapping every 5 frames
+    const coins: [number, number][] = [[2, 0], [7, 9], [12, 4], [19, 12], [24, 2], [28, 8], [15, 14], [4, 16]];
+    for (const [cx, cy] of coins) {
+      const y = (cy + x.f * 3) % 15;
+      x.g.rect(cx, y, 2, 2, C.gold);
+      x.g.set(cx, y, '#fef08a');
+      x.g.set(cx + 1, y + 1, C.goldD);
+    }
+    shadow(x);
+    drawBody(x, pal(x.look));
+    // dollar eyes and a huge grin
+    for (const ex of [3, 8]) at(x, ex, 4, C.gold), at(x, ex, 5, C.goldD), at(x, ex - 1, 4, '#fef08a');
+    mouths.grin(x);
+    blush(x);
+    // coins piling at the feet
+    x.g.art(['..yy...yy..', '.yyYyyyYyy.', 'yYyyYyYyyYy'], x.ox + 1 - 6, x.oy + 17, { y: C.gold, Y: C.goldD });
+    x.g.art(['.yy.', 'yYyy'], x.ox + 13, x.oy + 18, { y: C.gold, Y: C.goldD });
+  },
+
   pharaoh(x) {
     // treasure glints around
     const glints = [[-6, 20], [16, 18], [-4, 6], [15, 4], [-7, 12]];
