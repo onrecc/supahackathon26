@@ -42,15 +42,40 @@ function hash(s: string): number {
 
 export const pathKey = (path: number[]) => path.join('.');
 
-/** The scene shown at a given path (path = choices made so far). Deterministic. */
-export function sceneAt(path: number[], state?: LifeState): Scene | null {
-  const s = state ?? stateAt(path);
+/**
+ * The scene shown at a given path (path = choices made so far). Deterministic
+ * for a given life seed: the seed picks which written variant of each scene
+ * this life sees, so every variant can appear even at ages with few paths.
+ */
+export function sceneAt(path: number[], state?: LifeState, seed = 0): Scene | null {
+  const s = state ?? stateAt(path, seed);
   if (s.endingId) return null;
   const stage = path.length;
-  if (stage === 0) return BIRTH[hash('birth') % BIRTH.length];
+  if (stage === 0) return BIRTH[hash(`${seed}|birth`) % BIRTH.length];
   if (stage >= MAX_DEPTH || !s.lane) return null;
   const variants = SCENES[s.lane][stage - 1];
-  return variants[hash(pathKey(path)) % variants.length];
+  return variants[hash(`${seed}|${pathKey(path)}`) % variants.length];
+}
+
+/**
+ * Number of distinct lives (scene + choice sequences) a player can live,
+ * counting every scene variant a seed can pick. Memoised per (lane, stage).
+ */
+export function possibleLives(): number {
+  const memo = new Map<string, number>();
+  const count = (lane: Lane, stage: number): number => {
+    if (stage >= MAX_DEPTH) return 1;
+    const k = `${lane}|${stage}`;
+    const hit = memo.get(k);
+    if (hit !== undefined) return hit;
+    let n = 0;
+    for (const sc of SCENES[lane][stage - 1]) for (const o of sc.options) n += o.end ? 1 : count(o.lane ?? lane, stage + 1);
+    memo.set(k, n);
+    return n;
+  };
+  let total = 0;
+  for (const sc of BIRTH) for (const o of sc.options) total += o.end ? 1 : o.lane ? count(o.lane, 1) : 0;
+  return total;
 }
 
 /** Stats from highest to lowest; ties keep the order money, clout, chaos. */
@@ -88,10 +113,10 @@ function finalEnding(s: LifeState, path: number[]): string {
 }
 
 /** Replays a path and returns the resulting life state. */
-export function stateAt(path: number[]): LifeState {
+export function stateAt(path: number[], seed = 0): LifeState {
   const s: LifeState = { lane: null, money: 0, clout: 0, chaos: 0, endingId: null, midLane: null, visited: [] };
   for (let i = 0; i < path.length; i++) {
-    const scene = sceneAt(path.slice(0, i), s);
+    const scene = sceneAt(path.slice(0, i), s, seed);
     if (!scene) break;
     const opt = scene.options[path[i]];
     if (!opt) break;
@@ -115,8 +140,8 @@ export function stateAt(path: number[]): LifeState {
   return s;
 }
 
-export function endingOf(path: number[]): Ending | null {
-  const id = stateAt(path).endingId;
+export function endingOf(path: number[], seed = 0): Ending | null {
+  const id = stateAt(path, seed).endingId;
   return id ? ENDING_BY_ID[id] ?? null : null;
 }
 
@@ -127,8 +152,8 @@ export function ageAt(depth: number): number {
 }
 
 /** Short label of the choice taken to reach `path` (last element). */
-export function choiceLabel(path: number[]): string {
+export function choiceLabel(path: number[], seed = 0): string {
   if (path.length === 0) return 'Born';
-  const scene = sceneAt(path.slice(0, -1));
+  const scene = sceneAt(path.slice(0, -1), undefined, seed);
   return scene?.options[path[path.length - 1]]?.text ?? '';
 }

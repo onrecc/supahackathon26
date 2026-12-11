@@ -5,17 +5,23 @@ import { Tree } from './Tree';
 import { Avatar, Hud, fmtMoney, netWorth } from './Hud';
 import { PixelIcon } from './PixelIcon';
 import { GlitchFork } from './GlitchFork';
-import { ageAt, endingOf, MAX_DEPTH, pathKey, sceneAt, stateAt } from './content/engine';
+import { ageAt, endingOf, MAX_DEPTH, pathKey, possibleLives, sceneAt, stateAt } from './content/engine';
+
+/** Every distinct life a player could live (scene variants x choices). */
+const POSSIBLE_LIVES = possibleLives().toLocaleString('en-US');
 import { ENDING_BY_ID, ENDINGS } from './content/core';
 import { LANE_INFO, STAGES } from './content/types';
 
 const LS_KEY = 'fork-my-life:current';
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
-function randomLife(): number[] {
+const randomSeed = () => Math.floor(Math.random() * 2147483647);
+
+function randomLife(): { path: number[]; seed: number } {
+  const seed = randomSeed();
   const p: number[] = [];
-  while (p.length < MAX_DEPTH && !stateAt(p).endingId) p.push(Math.floor(Math.random() * 3));
-  return p;
+  while (p.length < MAX_DEPTH && !stateAt(p, seed).endingId) p.push(Math.floor(Math.random() * 3));
+  return { path: p, seed };
 }
 
 /** Scroll progress 0..1 of the (invisible) document scroll. */
@@ -46,14 +52,14 @@ function useNow(ms = 15000) {
   return now;
 }
 
-function Timeline({ path, last }: { path: number[]; last?: number }) {
+function Timeline({ path, seed, last }: { path: number[]; seed: number; last?: number }) {
   const start = last ? Math.max(0, path.length - last) : 0;
   return (
     <ol className="space-y-1 text-sm">
       {path.slice(start).map((c, j) => {
         const i = start + j;
-        const scene = sceneAt(path.slice(0, i));
-        const st = stateAt(path.slice(0, i + 1));
+        const scene = sceneAt(path.slice(0, i), undefined, seed);
+        const st = stateAt(path.slice(0, i + 1), seed);
         return (
           <li key={i} className="rise flex gap-2 items-baseline">
             <span className="w-7 shrink-0 text-right font-pixel text-[10px] text-zinc-500">{STAGES[i].age}</span>
@@ -66,15 +72,15 @@ function Timeline({ path, last }: { path: number[]; last?: number }) {
   );
 }
 
-function EndingCard({ path, others }: { path: number[]; others?: number }) {
-  const ending = endingOf(path);
+function EndingCard({ path, seed, others }: { path: number[]; seed: number; others?: number }) {
+  const ending = endingOf(path, seed);
   if (!ending) return null;
   const early = path.length < MAX_DEPTH;
-  const worth = netWorth(stateAt(path).money);
+  const worth = netWorth(stateAt(path, seed).money);
   return (
     <div className="rise pixel-box p-4 text-center">
       <div className="flex justify-center mb-3">
-        <Avatar lane={stateAt(path).lane} depth={MAX_DEPTH} size={72} path={path} />
+        <Avatar lane={stateAt(path, seed).lane} depth={MAX_DEPTH} size={72} path={path} lifeSeed={seed} />
       </div>
       <div className="font-pixel text-[10px] text-zinc-500 mb-1">
         {early ? `ended at ${ageAt(path.length)}` : 'lived to the grave'} · died worth {fmtMoney(worth)}
@@ -95,7 +101,7 @@ function Graveyard({ lives, myLifeId }: { lives: LifeRow[]; myLifeId: string | n
     const m = new Map<string, LifeRow[]>();
     for (const l of lives) {
       if (!l.finished) continue;
-      const id = endingOf(l.path)?.id; // recompute from path so content changes stay consistent
+      const id = endingOf(l.path, l.seed)?.id; // recompute from path so content changes stay consistent
       if (id) m.set(id, [...(m.get(id) ?? []), l]);
     }
     return [...m.entries()].sort((a, b) => b[1].length - a[1].length);
@@ -116,7 +122,7 @@ function Graveyard({ lives, myLifeId }: { lives: LifeRow[]; myLifeId: string | n
           return (
             <li key={id} className="rise pixel-box p-2.5">
               <div className="flex items-center gap-2">
-                <Avatar lane={stateAt(ls[0].path).lane} depth={MAX_DEPTH} size={40} path={ls[0].path} />
+                <Avatar lane={stateAt(ls[0].path, ls[0].seed).lane} depth={MAX_DEPTH} size={40} path={ls[0].path} lifeSeed={ls[0].seed} />
                 <span className="text-sm flex-1">{e.title}</span>
                 <span className="font-pixel text-[10px] text-zinc-400">×{ls.length}</span>
               </div>
@@ -157,6 +163,7 @@ export default function App() {
   const revealTimer = useRef<number | null>(null);
 
   const path = myLife?.path ?? [];
+  const mySeed = myLife?.seed ?? 0;
   const playing = !!myLife;
   const finished = !!myLife?.finished;
 
@@ -173,16 +180,16 @@ export default function App() {
   }, [playing]);
   const pool = useMemo(() => {
     const seen = new Set<string>();
-    const real: { path: number[]; initials: string | null }[] = [];
+    const real: { path: number[]; seed: number; initials: string | null }[] = [];
     for (const l of [...lives].reverse()) {
       if (!l.finished) continue;
       const k = pathKey(l.path);
       if (seen.has(k)) continue;
       seen.add(k);
-      real.push({ path: l.path, initials: l.initials });
+      real.push({ path: l.path, seed: l.seed, initials: l.initials });
       if (real.length >= 24) break;
     }
-    return real.length ? real : demoPaths.map((p) => ({ path: p, initials: null }));
+    return real.length ? real : demoPaths.map((d) => ({ ...d, initials: null }));
   }, [lives, demoPaths]);
   const phase = clock / 3600 + progress * 6;
   const focus = pool[Math.floor(phase) % pool.length];
@@ -211,7 +218,7 @@ export default function App() {
   async function choose(i: number) {
     if (!myLife || busy || reveal) return;
     const newPath = [...path, i];
-    const st = stateAt(newPath);
+    const st = stateAt(newPath, mySeed);
     const done = !!st.endingId;
 
     const counts = [0, 0, 0];
@@ -243,16 +250,16 @@ export default function App() {
     if (error) setError(error.message);
   }
 
-  const myEndingId = myLife?.finished ? endingOf(myLife.path)?.id : undefined;
+  const myEndingId = myLife?.finished ? endingOf(myLife.path, myLife.seed)?.id : undefined;
   const othersWithMyEnding = myEndingId
-    ? lives.filter((l) => l.finished && l.id !== myLife!.id && endingOf(l.path)?.id === myEndingId).length
+    ? lives.filter((l) => l.finished && l.id !== myLife!.id && endingOf(l.path, l.seed)?.id === myEndingId).length
     : 0;
 
   const scenePath = reveal ? reveal.atPath : path;
-  const scene = playing && (!finished || reveal) ? sceneAt(scenePath) : null;
+  const scene = playing && (!finished || reveal) ? sceneAt(scenePath, undefined, mySeed) : null;
   const treePath = playing ? path : focus.path.slice(0, focusShown);
   const focusDone = focusShown >= focus.path.length;
-  const focusEnding = focusDone ? endingOf(focus.path) : null;
+  const focusEnding = focusDone ? endingOf(focus.path, focus.seed) : null;
 
   return (
     <>
@@ -271,7 +278,7 @@ export default function App() {
           )}
           {tab === 'tree' || !playing ? (
             <div className="absolute inset-0 p-3">
-              <Tree lives={lives} myPath={treePath} ghost={!playing} dimOthers={!playing} now={now} />
+              <Tree lives={lives} myPath={treePath} mySeed={playing ? mySeed : focus.seed} ghost={!playing} dimOthers={!playing} now={now} />
             </div>
           ) : (
             <div className="absolute inset-0 overflow-y-auto thin-scroll p-5 pt-14">
@@ -280,7 +287,7 @@ export default function App() {
           )}
           {!playing && (
             <div key={pathKey(focus.path)} className="rise absolute bottom-3 right-3 flex items-center gap-2.5 pixel-box px-2.5 py-2">
-              <Avatar lane={stateAt(focus.path.slice(0, focusShown)).lane} depth={focusShown} size={40} path={focus.path.slice(0, focusShown)} seed={focus.path.join('')} />
+              <Avatar lane={stateAt(focus.path.slice(0, focusShown), focus.seed).lane} depth={focusShown} size={40} path={focus.path.slice(0, focusShown)} lifeSeed={focus.seed} seed={`${focus.seed}`} />
               <div className="font-pixel text-[10px] leading-tight">
                 <div className="text-[#3ecf8e]">{focus.initials?.trim() || (lives.length ? '???' : 'a random life')}</div>
                 <div className="text-zinc-400">
@@ -301,6 +308,7 @@ export default function App() {
                     <GlitchFork /> my <span className="text-[#3ecf8e]">life.</span>
                   </h1>
                   <p className="mt-4 text-zinc-400 md:text-lg">Choices from crib to grave.</p>
+                  <p className="mt-2 font-pixel text-xs md:text-sm text-[#3ecf8e]">{POSSIBLE_LIVES} possible lives</p>
                 </div>
                 <button onClick={startLife} disabled={busy} className="btn-pixel w-full py-3.5 text-sm">
                   {busy ? 'being born…' : 'start playing'}
@@ -323,7 +331,7 @@ export default function App() {
             )}
             {playing && scene && (
               <div key={pathKey(scenePath)} className="rise space-y-3">
-                <Hud state={stateAt(reveal ? [...scenePath, reveal.picked] : scenePath)} depth={scenePath.length} />
+                <Hud state={stateAt(reveal ? [...scenePath, reveal.picked] : scenePath, mySeed)} depth={scenePath.length} />
                 <div className="flex items-center font-pixel text-[10px] text-zinc-500">
                   <span>
                     age {STAGES[scenePath.length].age} · {STAGES[scenePath.length].title}
@@ -364,7 +372,7 @@ export default function App() {
 
             {playing && finished && !reveal && (
               <div className="space-y-3">
-                <EndingCard path={path} others={othersWithMyEnding} />
+                <EndingCard path={path} seed={mySeed} others={othersWithMyEnding} />
                 {myLife?.initials ? (
                   <p className="text-center font-pixel text-xs text-zinc-400">
                     your grave reads <span className="text-[#3ecf8e]">{myLife.initials}</span>
@@ -401,7 +409,7 @@ export default function App() {
             {playing && path.length > 0 && (
               <div>
                 <div className="font-pixel text-[10px] text-zinc-500 mb-1">your life</div>
-                <Timeline path={path} />
+                <Timeline path={path} seed={mySeed} />
               </div>
             )}
             {error && <p className="text-xs text-red-400">{error}</p>}

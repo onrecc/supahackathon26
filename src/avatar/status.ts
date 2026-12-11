@@ -166,7 +166,8 @@ const FLAVOR: Partial<Record<Lane, Partial<Record<Stat, Status>>>> = {
 };
 
 /** Status of a life at `path`. Rules are checked top to bottom; first match wins. */
-export function statusOf(path: number[], state: LifeState = stateAt(path)): Status {
+export function statusOf(path: number[], state?: LifeState, seed = 0): Status {
+  state ??= stateAt(path, seed);
   const d = path.length;
   if (d === 0) return 'newborn';
   if (state.endingId) {
@@ -184,7 +185,7 @@ export function statusOf(path: number[], state: LifeState = stateAt(path)): Stat
   if (d === 1) return 'kid';
   if (d === 2) return 'teen';
   // momentum: react to the choice that was just made
-  const prev = stateAt(path.slice(0, -1));
+  const prev = stateAt(path.slice(0, -1), seed);
   if (d >= 3 && prev.lane && state.lane && state.lane !== prev.lane && prev.visited.length === 1) return 'plot-twist';
   if (d >= 3 && state.money - prev.money >= 3 && prev.money / (d - 1) < 0.7) return 'jackpot';
   if (d >= 3 && state.clout - prev.clout >= 3 && prev.clout / (d - 1) < 0.7) return 'viral';

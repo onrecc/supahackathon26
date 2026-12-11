@@ -10,6 +10,8 @@ export interface LifeRow {
   id: string;
   user_id: string;
   path: number[];
+  /** picks which written variant of each scene this life sees */
+  seed: number;
   ending_id: string | null;
   initials: string | null;
   finished: boolean;

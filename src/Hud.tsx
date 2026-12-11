@@ -20,8 +20,8 @@ export function fmtMoney(v: number): string {
  * Animated pixel avatar of a life (see src/avatar). Pass `path` so the avatar
  * reflects how that life is going; without it, falls back to lane + age.
  */
-export function Avatar({ lane, depth, size = 56, path, seed }: { lane: Lane | null; depth: number; size?: number; path?: number[]; seed?: string }) {
-  const status: Status = path ? statusOf(path) : depth === 0 ? 'newborn' : 'grinding';
+export function Avatar({ lane, depth, size = 56, path, seed, lifeSeed = 0 }: { lane: Lane | null; depth: number; size?: number; path?: number[]; seed?: string; lifeSeed?: number }) {
+  const status: Status = path ? statusOf(path, undefined, lifeSeed) : depth === 0 ? 'newborn' : 'grinding';
   const inner = size - 8 >= 32 ? Math.floor((size - 8) / 32) * 32 : size - 8;
   return (
     <div

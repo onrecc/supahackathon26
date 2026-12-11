@@ -18,17 +18,19 @@ interface TNode {
   children: TNode[];
   color: string;
   label: string;
+  /** life seed used to render this node (first life through it) */
+  seed: number;
   /** a choice nobody has made yet: drawn as a faint possible future */
   phantom?: boolean;
 }
 
-function buildTree(lives: LifeRow[], now: number, ghost: number[] | null): TNode {
+function buildTree(lives: LifeRow[], now: number, ghost: number[] | null, ghostSeed = 0): TNode {
   const nodes = new Map<string, TNode>();
-  const get = (path: number[]): TNode => {
+  const get = (path: number[], seed: number): TNode => {
     const key = pathKey(path);
     let n = nodes.get(key);
     if (!n) {
-      const st = stateAt(path);
+      const st = stateAt(path, seed);
       n = {
         key,
         path,
@@ -38,22 +40,23 @@ function buildTree(lives: LifeRow[], now: number, ghost: number[] | null): TNode
         endingId: st.endingId,
         children: [],
         color: st.lane ? LANE_INFO[st.lane].color : '#e4e4e7',
-        label: choiceLabel(path),
+        label: choiceLabel(path, seed),
+        seed,
       };
       nodes.set(key, n);
-      if (path.length > 0) get(path.slice(0, -1)).children.push(n);
+      if (path.length > 0) get(path.slice(0, -1), seed).children.push(n);
     }
     return n;
   };
-  const root = get([]);
+  const root = get([], 0);
   for (const l of lives) {
     const p = l.path ?? [];
-    for (let d = 0; d <= p.length; d++) get(p.slice(0, d)).count++;
-    const leaf = get(p);
+    for (let d = 0; d <= p.length; d++) get(p.slice(0, d), l.seed ?? 0).count++;
+    const leaf = get(p, l.seed ?? 0);
     if (l.finished) leaf.initials.push(l.initials?.trim() || '·');
     else if (isLiving(l, now)) leaf.living++;
   }
-  if (ghost) for (let d = 0; d <= ghost.length; d++) get(ghost.slice(0, d));
+  if (ghost) for (let d = 0; d <= ghost.length; d++) get(ghost.slice(0, d), ghostSeed);
   // stable child order by option index
   for (const n of nodes.values()) n.children.sort((a, b) => a.path[a.path.length - 1] - b.path[b.path.length - 1]);
   addPhantoms(root);
@@ -80,6 +83,7 @@ function addPhantoms(root: TNode) {
     children: [],
     color: '#1f1f1f',
     label: 'nobody has lived this yet',
+    seed: 0,
     phantom: true,
   });
   for (const n of real) {
@@ -168,18 +172,20 @@ function useSize<T extends HTMLElement>() {
 export function Tree({
   lives,
   myPath,
+  mySeed = 0,
   now,
   ghost,
   dimOthers,
 }: {
   lives: LifeRow[];
   myPath: number[] | null;
+  mySeed?: number;
   now: number;
   ghost?: boolean;
   dimOthers?: boolean;
 }) {
   const [ref, { w, h }] = useSize<HTMLDivElement>();
-  const root = useMemo(() => buildTree(lives, now, ghost ? myPath : null), [lives, now, ghost, myPath]);
+  const root = useMemo(() => buildTree(lives, now, ghost ? myPath : null, mySeed), [lives, now, ghost, myPath, mySeed]);
   const { placed, rowH, laneW } = useMemo(() => layout(root, w || 600, h || 700), [root, w, h]);
 
   const myKeys = useMemo(() => {
@@ -265,7 +271,7 @@ export function Tree({
             const n = p.node;
             const mine = myKeys.has(n.key);
             const dim = dimOthers && !mine;
-            const ending = n.endingId ? ENDING_BY_ID[n.endingId] : null;
+            const ending = n.endingId && !n.children.some((c) => !c.phantom) ? ENDING_BY_ID[n.endingId] : null;
             const stroke = mine ? GREEN : dim ? '#333' : n.color;
             const sz = mine ? node + 4 : node;
             return (
@@ -286,7 +292,7 @@ export function Tree({
                 )}
                 {ending && laneW >= 18 && (
                   <foreignObject x={-avatar / 2} y={-avatar - node} width={avatar} height={avatar} opacity={dim ? 0.35 : 1}>
-                    <PixelAvatar status={statusOf(n.path)} lane={stateAt(n.path).lane} seed={n.key} size={avatar} title={ending.title} />
+                    <PixelAvatar status={statusOf(n.path, undefined, n.seed)} lane={stateAt(n.path, n.seed).lane} seed={n.key} size={avatar} title={ending.title} />
                   </foreignObject>
                 )}
                 {ending && n.initials.length > 0 && (
