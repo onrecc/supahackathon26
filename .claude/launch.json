@@ -25,6 +25,19 @@
         "--bypass-lock"
       ],
       "port": 5179
+    },
+    {
+      "name": "dev-share",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": [
+        "exec",
+        "vite",
+        "--port",
+        "5181",
+        "--strictPort",
+        "--bypass-lock"
+      ],
+      "port": 5181
     }
   ]
 }

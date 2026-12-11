@@ -13,6 +13,8 @@ import { ENDING_BY_ID, ENDINGS } from './content/core';
 import { LANE_INFO, STAGES } from './content/types';
 
 const LS_KEY = 'fork-my-life:current';
+const VOTE_URL = 'https://supabase.com/builderday/city/san-francisco/p/fork-my-life';
+const SITE_URL = 'https://fork.saarikko.dev';
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
 const randomSeed = () => Math.floor(Math.random() * 2147483647);
@@ -43,6 +45,18 @@ function useScrollProgress() {
   return p;
 }
 
+function useIsMobile() {
+  const q = '(max-width: 767px)';
+  const [m, setM] = useState(() => window.matchMedia(q).matches);
+  useEffect(() => {
+    const mq = window.matchMedia(q);
+    const on = () => setM(mq.matches);
+    mq.addEventListener('change', on);
+    return () => mq.removeEventListener('change', on);
+  }, []);
+  return m;
+}
+
 function useNow(ms = 15000) {
   const [now, setNow] = useState(Date.now());
   useEffect(() => {
@@ -69,6 +83,41 @@ function Timeline({ path, seed, last }: { path: number[]; seed: number; last?: n
         );
       })}
     </ol>
+  );
+}
+
+function ShareVote({ path, seed }: { path: number[]; seed: number }) {
+  const [copied, setCopied] = useState(false);
+  const ending = endingOf(path, seed);
+  if (!ending) return null;
+  const age = path.length < MAX_DEPTH ? ageAt(path.length) : 60;
+  const text = `I died at ${age}: "${ending.title}" ${ending.emoji} what's your ending?`;
+  const share = async () => {
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: 'fork my life.', text, url: SITE_URL });
+        return;
+      } catch (e) {
+        if ((e as Error).name === 'AbortError') return;
+      }
+    }
+    try {
+      await navigator.clipboard.writeText(`${text} ${SITE_URL}`);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      window.open(`https://x.com/intent/post?text=${encodeURIComponent(`${text} ${SITE_URL}`)}`, '_blank');
+    }
+  };
+  return (
+    <div className="grid grid-cols-2 gap-2">
+      <a href={VOTE_URL} target="_blank" rel="noopener" className="btn-pixel py-2.5 text-xs text-center">
+        vote for us 🗳️
+      </a>
+      <button onClick={share} className="btn-ghost py-2.5">
+        {copied ? 'copied!' : 'share my ending'}
+      </button>
+    </div>
   );
 }
 
@@ -161,6 +210,11 @@ export default function App() {
   const [tab, setTab] = useState<'tree' | 'graves'>('tree');
   const [error, setError] = useState<string | null>(null);
   const revealTimer = useRef<number | null>(null);
+  const isMobile = useIsMobile();
+  useEffect(() => {
+    panelRef.current?.scrollTo({ top: 0 });
+  }, [myLife?.path.length, myLife?.finished, reveal === null]);
+  const panelRef = useRef<HTMLElement>(null);
 
   const path = myLife?.path ?? [];
   const mySeed = myLife?.seed ?? 0;
@@ -265,7 +319,7 @@ export default function App() {
     <>
       <div className="stage flex flex-col md:grid md:grid-cols-[3fr_2fr]">
         {/* left 60%: live git tree */}
-        <section className="relative h-[55dvh] md:h-auto min-h-0 border-b-2 md:border-b-0 md:border-r-2 border-[#2e2e2e] bg-[#0c0c0c]">
+        <section className={`relative ${playing ? 'h-[28dvh]' : 'h-[55dvh]'} md:h-auto min-h-0 shrink-0 transition-[height] duration-300 border-b-2 md:border-b-0 md:border-r-2 border-[#2e2e2e] bg-[#0c0c0c]`}>
           {playing && (
             <div className="absolute top-3 left-3 z-10 flex gap-1">
               <button onClick={() => setTab('tree')} className={`tab ${tab === 'tree' ? 'tab-on' : ''}`}>
@@ -299,8 +353,8 @@ export default function App() {
         </section>
 
         {/* right half */}
-        <section className={`flex-1 min-h-0 ${playing ? 'overflow-y-auto thin-scroll' : 'overflow-hidden'}`}>
-          <div className="max-w-md mx-auto px-6 py-8 space-y-4 min-h-full flex flex-col justify-center">
+        <section ref={panelRef} className={`flex-1 min-h-0 ${playing ? 'overflow-y-auto thin-scroll' : 'overflow-hidden'}`}>
+          <div className={`max-w-md mx-auto px-4 md:px-6 ${playing ? 'py-3' : 'py-6'} md:py-8 space-y-3 md:space-y-4 min-h-full flex flex-col ${playing ? 'justify-start' : 'justify-center'} md:justify-center`}>
             {!playing && (
               <div className="space-y-6">
                 <div>
@@ -327,11 +381,19 @@ export default function App() {
                     {ENDINGS.length} endings
                   </span>
                 </div>
+                <a
+                  href={VOTE_URL}
+                  target="_blank"
+                  rel="noopener"
+                  className="inline-block font-pixel text-[10px] text-zinc-500 hover:text-[#3ecf8e] underline underline-offset-4"
+                >
+                  like it? vote for us at supabase builder day 🗳️
+                </a>
               </div>
             )}
             {playing && scene && (
               <div key={pathKey(scenePath)} className="rise space-y-3">
-                <Hud state={stateAt(reveal ? [...scenePath, reveal.picked] : scenePath, mySeed)} depth={scenePath.length} />
+                <Hud state={stateAt(reveal ? [...scenePath, reveal.picked] : scenePath, mySeed)} depth={scenePath.length} compact={isMobile} />
                 <div className="flex items-center font-pixel text-[10px] text-zinc-500">
                   <span>
                     age {STAGES[scenePath.length].age} · {STAGES[scenePath.length].title}
@@ -340,7 +402,7 @@ export default function App() {
                     {scenePath.length + 1}/{MAX_DEPTH}
                   </span>
                 </div>
-                <p className="text-lg leading-snug text-white">{scene.prompt}</p>
+                <p className="text-base md:text-lg leading-snug text-white">{scene.prompt}</p>
                 <div className="grid gap-2">
                   {scene.options.map((o, i) => {
                     const r = reveal;
@@ -373,6 +435,7 @@ export default function App() {
             {playing && finished && !reveal && (
               <div className="space-y-3">
                 <EndingCard path={path} seed={mySeed} others={othersWithMyEnding} />
+                <ShareVote path={path} seed={mySeed} />
                 {myLife?.initials ? (
                   <p className="text-center font-pixel text-xs text-zinc-400">
                     your grave reads <span className="text-[#3ecf8e]">{myLife.initials}</span>
@@ -390,7 +453,7 @@ export default function App() {
                       onChange={(e) => setInitials(e.target.value.toUpperCase().slice(0, 4))}
                       placeholder="your initials"
                       maxLength={4}
-                      className="flex-1 min-w-0 bg-[#0a0a0a] border-2 border-[#2e2e2e] px-3 py-2 font-pixel text-sm uppercase outline-none focus:border-[#3ecf8e]"
+                      className="flex-1 min-w-0 bg-[#0a0a0a] border-2 border-[#2e2e2e] px-3 py-2 font-pixel text-base md:text-sm uppercase outline-none focus:border-[#3ecf8e]"
                     />
                     <button className="btn-pixel px-4">carve it</button>
                   </form>

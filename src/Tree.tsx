@@ -141,7 +141,9 @@ function layout(root: TNode, w: number, h: number) {
   };
   place(root, 0, null);
   const leaves = Math.max(1, leaf);
-  const rowH = Math.max(28, (h - TOP - BOTTOM) / MAX_DEPTH);
+  // fit all stages in the panel, even when it is short (mobile while playing)
+  const top = Math.min(TOP, h * 0.16);
+  const rowH = Math.max(8, (h - top - BOTTOM) / MAX_DEPTH);
   const span = Math.max(100, w - PAD_L - PAD_R);
   for (const p of placed) {
     p.x = PAD_L + (p.x / leaves) * span;
@@ -204,7 +206,7 @@ export function Tree({
   // chunky pixel sizing, scaled to the row height and lane width
   const unit = Math.max(3, Math.min(7, rowH / 11, laneW / 6));
   const node = Math.round(unit * 2.4);
-  const avatar = Math.max(20, Math.min(48, Math.floor(laneW * 0.85)));
+  const avatar = Math.max(14, Math.min(48, Math.floor(laneW * 0.85), Math.floor(h * 0.1)));
 
   return (
     <div ref={ref} className="w-full h-full">
