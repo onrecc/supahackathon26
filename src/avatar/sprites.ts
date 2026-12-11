@@ -1312,6 +1312,31 @@ const DRAW: Record<Status, Draw> = {
     if (x.f >= 1 && x.f <= 3) for (const ly of [19, 20]) x.g.rect(rx - 4, x.oy + ly, 2, 1, 'rgba(228,228,231,0.6)');
   },
 
+  cancelled(x) {
+    shadow(x);
+    drawBody(x, pal(x.look));
+    // wincing: eyes squeezed shut, wobbly frown
+    for (const ex of [3, 8]) at(x, ex - 1, 4, C.eye), at(x, ex, 5, C.eye), at(x, ex + 1, 4, C.eye);
+    mouths.frown(x);
+    // splats that already landed
+    const red = '#dc2626';
+    const pulp = '#f87171';
+    at(x, 2, 2, red), at(x, 3, 2, pulp), at(x, 2, 3, red), at(x, 1, 1, pulp);
+    at(x, 7, 12, red), at(x, 8, 12, pulp), at(x, 8, 13, red), at(x, 6, 11, pulp);
+    // tomatoes incoming from both sides, the last one hits
+    const lx = [-10, -7, -4, -1, 1][x.f];
+    const rx = [22, 20, 17, 15, 12][x.f];
+    if (x.f < 4) {
+      x.g.rect(x.ox + lx, x.oy + 3 + (x.f > 1 ? 1 : 0), 2, 2, red), x.g.set(x.ox + lx, x.oy + 2 + (x.f > 1 ? 1 : 0), C.green);
+      x.g.rect(x.ox + rx, x.oy + 9, 2, 2, red), x.g.set(x.ox + rx + 1, x.oy + 8, C.green);
+    } else {
+      // splat!
+      for (const [sx, sy] of [[1, 5], [0, 4], [2, 6], [0, 6], [2, 4], [-1, 5], [3, 5]]) at(x, sx, sy, sx === 1 && sy === 5 ? red : pulp);
+    }
+    // thumbs-down icon
+    x.g.art(['.dd.', 'dddd', 'dddd', '.d..'], x.ox + 13, x.oy - 5 + [0, 0, 1, 1, 0][x.f], { d: '#fb7185' });
+  },
+
   pharaoh(x) {
     // treasure glints around
     const glints = [[-6, 20], [16, 18], [-4, 6], [15, 4], [-7, 12]];
