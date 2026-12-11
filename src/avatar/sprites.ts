@@ -185,6 +185,7 @@ const BRAIN = [
   'bbbBbbbbbBbb',
 ];
 const MONEYBAG = ['..tt..', '.oTTo.', 'oaaaao', 'aagGaa', 'aaGgaa', 'oaaaao', '.oooo.'];
+const LOTUS = ['.oppppppppppo.', 'opppPppppPpppo', '.oooooooooooo.'];
 const BILL = ['ggggg', 'gGwGg', 'ggggg'];
 
 const mirror = (rows: string[]) => rows.map((r) => [...r].reverse().join(''));
@@ -805,6 +806,32 @@ const DRAW: Record<Status, Draw> = {
     x.g.art(['.wwwwwww.', 'wwwwwwwww', 'wwwwwwwww', 'wwwwwwwww', '.wwwwwww.', '......ww.', '.......w.'], bx, by, { w: C.white });
     if (x.f < 3) for (let k = 0; k <= x.f; k++) x.g.set(bx + 2 + k * 2, by + 2, '#71717a');
     else x.g.art(['k.k', 'kkk', '.k.'], bx + 3, by + 1, { k: C.pinkD });
+  },
+
+  zen(x) {
+    const fl = FLOAT[x.f];
+    shadow(x, [8, 7, 6, 7, 8][x.f]);
+    const z = { ...x, oy: x.oy + 3 + fl, dy: 0 };
+    // aura ring pulses behind
+    const rx = [9, 10, 11, 10, 9][x.f];
+    const ry = rx + 1;
+    const aura = mix(x.look.shirt, '#ffffff', 0.4);
+    for (let a = 0; a < 64; a++) {
+      const t = (a / 64) * Math.PI * 2;
+      x.g.set(Math.round(z.ox + 5.5 + Math.cos(t) * rx), Math.round(z.oy + 8 + Math.sin(t) * ry), a % 4 === x.f % 4 ? C.white : aura);
+    }
+    const p = pal(x.look);
+    x.g.art(TORSO, z.ox, z.oy + 10, p);
+    x.g.art(LOTUS, z.ox - 1, z.oy + 15, p);
+    x.g.art(HEAD, z.ox, z.oy, p);
+    // hands resting on knees, eyes closed, serene
+    at(z, -1, 15, x.look.skin[0]), at(z, 12, 15, x.look.skin[0]);
+    for (const ex of [3, 8]) at(z, ex - 1, 5, C.eye), at(z, ex, 5, C.eye);
+    mouths.smirk(z);
+    at(z, 4, 7, C.eye);
+    blush(z);
+    // a moment of clarity
+    if (x.f === 2) sparkle(x.g, z.ox + 5, z.oy - 3, false, '#fde68a');
   },
 
   struggling(x) {
