@@ -175,7 +175,7 @@ export function statusOf(path: number[], state: LifeState = stateAt(path)): Stat
     if (d >= MAX_DEPTH && dm + dc >= 2.1) return 'ascended';
     if (dm >= 1.1 && dm >= dc && dm >= dx) return 'pharaoh';
     if (dx >= 1.1 && dx >= dm && dx >= dc) return 'zombie';
-    if (d < MAX_DEPTH && dm + dc < 1.3) return 'skeleton';
+    if (d < MAX_DEPTH && dm + dc < 1.8) return 'skeleton';
     return 'ghost';
   }
   if (d === 1) return 'kid';
