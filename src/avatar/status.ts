@@ -190,7 +190,7 @@ export function statusOf(path: number[], state: LifeState = stateAt(path)): Stat
   if (d >= 3 && state.clout - prev.clout >= 3 && prev.clout / (d - 1) < 0.7) return 'viral';
   if (d >= 3 && state.chaos - prev.chaos >= 3 && prev.chaos / (d - 1) < 0.8) return 'meltdown';
   if (d >= 3 && state.money - prev.money <= -2) return 'rug-pulled';
-  if (d >= 3 && state.clout - prev.clout <= -2) return 'cancelled';
+  if (d >= 3 && state.clout < prev.clout && prev.clout / (d - 1) >= 1.2) return 'cancelled';
   const m = state.money / d;
   const c = state.clout / d;
   const x = state.chaos / d;
