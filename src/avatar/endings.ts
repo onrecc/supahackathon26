@@ -14,6 +14,8 @@ import {
   pal,
   sparkle,
   at,
+  HEAD,
+  HOOD,
   type Ctx,
   type Look,
 } from './sprites';
@@ -30,6 +32,8 @@ import {
  */
 
 type Draw = (g: Grid, f: number) => void;
+
+const FRAME_W = 32;
 
 // ---------------------------------------------------------------- parts
 
@@ -175,6 +179,103 @@ function drawFull(lane: Lane, mid: Lane, ordering: Ordering, tier: Tier, seed: s
   };
 }
 
+// ---------------------------------------------------------------- early exits
+
+type Scene = (x: Ctx) => void;
+
+/** A standing character for exit scenes (young-ish, seed hair). */
+function person(g: Grid, f: number, look: Look, ox = 10, oy = 10): Ctx {
+  return { g, f, look, ox, oy, dy: BOB[f] };
+}
+
+/** The stat you left with: an effect plus a corner badge, so each exit has 3 looks. */
+function exitStat(g: Grid, f: number, stat: Stat) {
+  if (stat === 'money') {
+    const spots: [number, number][] = [[3, 6], [27, 4], [5, 20], [26, 18], [15, 2]];
+    const [sx, sy] = spots[f];
+    sparkle(g, sx, sy, false, C.gold);
+    g.art(['.yy.', 'yYYy', 'yYYy', '.yy.'], 27, 27, { y: C.gold, Y: C.goldD });
+  } else if (stat === 'clout') {
+    if (f === 1 || f === 3) sparkle(g, f === 1 ? 4 : 27, f === 1 ? 4 : 6, true, C.white);
+    g.art(['..k..', '.kkk.', 'kkkkk', '.k.k.'], 26, 27, { k: '#f9a8d4' });
+  } else {
+    if (f % 2 === 0) g.art(['.y', 'y.', 'yy', '.y'], 2 + (f % 4), 3, { y: '#fde047' });
+    g.set(26 - (f % 2), 3 - (f % 3) + 4, 'rgba(212,212,216,0.6)');
+    g.art(['..y', '.y.', 'yyy', '.y.', 'y..'], 28, 26, { y: C.orange });
+  }
+}
+
+const EXIT_SCENES: Record<string, Scene> = {
+  // ---- founder
+  'founder-stealth'(x) {
+    const look = { ...x.look, shirt: '#18181b' };
+    drawBody(x, pal(look, { C: '#0b0b12' }));
+    x.g.art(HOOD, x.ox, x.oy + x.dy, { c: '#27272a', C: '#18181b', d: '#0b0b12' });
+    eyes.shades(x);
+    // finger to lips: shh
+    at(x, 5, 7, x.look.skin[0]), at(x, 5, 8, x.look.skin[0]), at(x, 5, 9, x.look.skin[1]);
+    const dots = x.f % 4;
+    for (let k = 0; k < Math.min(3, dots); k++) x.g.set(x.ox + 13 + k * 2, x.oy + 2, '#52525b');
+  },
+  'founder-bali'(x) {
+    // sand + sea
+    x.g.rect(0, 26, FRAME_W, 6, '#fcd34d');
+    for (let i = 0; i < FRAME_W; i++) x.g.set(i, 25, (i + x.f * 2) % 6 < 2 ? '#7dd3fc' : '#38bdf8');
+    // palm tree swaying
+    const sway = [0, 1, 1, 0, -1][x.f];
+    for (let y = 8; y < 26; y++) x.g.set(3 + Math.round((26 - y) / 8), y, y % 3 ? '#92400e' : '#78350f');
+    x.g.art(['.gg..gg.', 'gggggggg', 'g..gg..g', '...gg...'], 1 + sway, 5, { g: '#22c55e' });
+    x.g.rect(5 + sway, 8, 2, 2, '#713f12');
+    drawBody(x, pal(x.look));
+    eyes.shades(x);
+    mouths.smile(x);
+    // coconut with an umbrella
+    x.g.art(['.p.', 'ppp', '.b.', 'bbb', 'bbb'], x.ox + 12, x.oy + x.dy + 9, { p: C.pink, b: '#a16207' });
+  },
+  'founder-acquihired'(x) {
+    // in a shipping box, only the head pokes out
+    const hx = { ...x, oy: x.oy + 5 };
+    x.g.art(HEAD, x.ox, hx.oy + x.dy, pal(x.look));
+    eyes.normal(hx);
+    mouths.flat(hx);
+    const bx = x.ox - 3;
+    const by = x.oy + 13;
+    x.g.rect(bx, by, 18, 7, '#b45309');
+    x.g.rect(bx, by, 18, 1, '#d97706');
+    x.g.rect(bx + 7, by, 4, 7, '#fbbf24');
+    x.g.art(['r.r.r', '.r.r.'], bx + 1, by + 3, { r: C.red });
+    // conveyor carries it off
+    x.g.rect(0, by + 7, FRAME_W, 1, '#71717a');
+    for (let i = 0; i < FRAME_W; i += 4) x.g.rect(i + (x.f % 4), by + 8, 2, 2, '#52525b');
+  },
+  'founder-indicted'(x) {
+    drawBody(x, pal(x.look, { c: '#e5e7eb', C: '#9ca3af' }));
+    for (const r of [11, 13, 15]) for (let i = 1; i <= 10; i++) at(x, i, r, '#1f2937');
+    eyes.sad(x);
+    mouths.frown(x);
+    // ball and chain
+    for (let i = 0; i < 4; i++) x.g.set(x.ox + 9 + i, x.oy + 18 + (i % 2), '#a1a1aa');
+    x.g.rect(x.ox + 13, x.oy + 17, 3, 3, '#3f3f46');
+    // cell bars in front
+    for (let i = 1; i < FRAME_W; i += 4) x.g.rect(i, 4, 1, 25, '#71717a');
+    x.g.rect(0, 4, FRAME_W, 1, '#52525b');
+  },
+};
+
+function drawExit(exit: string, stat: Stat, lane: Lane | null, seed: string): Draw {
+  return (g, f) => {
+    const x = person(g, f, lookFor(lane, seed));
+    const scene = EXIT_SCENES[exit];
+    if (scene) scene(x);
+    else {
+      drawBody(x, pal(x.look));
+      eyes.normal(x);
+      mouths.flat(x);
+    }
+    exitStat(g, f, stat);
+  };
+}
+
 // ---------------------------------------------------------------- public
 
 const FALLBACK: Draw = (g, f) => {
@@ -188,6 +289,11 @@ const FALLBACK: Draw = (g, f) => {
 export function endingDraw(id: string, seed: string): Draw {
   const full = id.split('.');
   if (full.length === 4) return drawFull(full[0] as Lane, full[1] as Lane, full[2] as Ordering, full[3] as Tier, seed);
+  const m = id.match(/^(.*)-(money|clout|chaos)$/);
+  if (m) {
+    const lane = (m[1].split('-')[0] as Lane) in LANE_INFO ? (m[1].split('-')[0] as Lane) : null;
+    return drawExit(m[1], m[2] as Stat, lane, seed);
+  }
   return FALLBACK;
 }
 
