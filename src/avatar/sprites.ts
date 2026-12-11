@@ -1158,6 +1158,20 @@ const DRAW: Record<Status, Draw> = {
     if (st < 2) x.g.set(ch.ox + 12 + st, ch.oy + 8 - st, 'rgba(226,232,240,0.4)');
   },
 
+  npc(x) {
+    shadow(x);
+    const grey = (c: string) => mix(c, '#9ca3af', 0.7);
+    const look: Look = { skin: [grey(x.look.skin[0]), grey(x.look.skin[1])], hair: [grey(x.look.hair[0]), grey(x.look.hair[1])], shirt: grey(x.look.shirt) };
+    drawBody(x, pal(look, { p: '#6b7280', P: '#4b5563' }));
+    // blank stare
+    if (x.f !== 4) at(x, 3, 5, C.eye), at(x, 8, 5, C.eye);
+    for (let i = 4; i <= 7; i++) at(x, i, 7, '#52525b');
+    // quest marker bobbing overhead
+    const qy = x.oy - 7 + [0, -1, -1, 0, 0][x.f];
+    x.g.art(['yy', 'yy', 'yy', 'yy', '..', 'yy'], x.ox + 5, qy, { y: C.gold });
+    if (x.f === 1) x.g.set(x.ox + 5, qy, '#fef9c3');
+  },
+
   pharaoh(x) {
     // treasure glints around
     const glints = [[-6, 20], [16, 18], [-4, 6], [15, 4], [-7, 12]];

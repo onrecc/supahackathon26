@@ -40,6 +40,7 @@ export type Status =
   | 'broke'
   | 'nomad'
   | 'retired'
+  | 'npc'
   | 'pharaoh'
   | 'zombie'
   | 'skeleton'
@@ -81,6 +82,7 @@ export const STATUSES: Status[] = [
   'supplement-mogul',
   'nomad',
   'retired',
+  'npc',
   'ascended',
   'mythic',
   'pharaoh',
@@ -124,6 +126,7 @@ export const STATUS_INFO: Record<Status, { label: string; blurb: string; color: 
   mythic: { label: 'Mythic', blurb: 'Found a secret ending. Nobody will believe you. The cape is real though.', color: '#c084fc' },
   nomad: { label: 'Career nomad', blurb: 'Three industries, two visas, one backpack. "Exploring what\'s next."', color: '#fdba74' },
   retired: { label: 'Retired', blurb: 'Rocking chair, chamomile, still has opinions about microservices.', color: '#d6d3d1' },
+  npc: { label: 'NPC', blurb: 'Perfectly balanced, perfectly average. Has one line of dialogue.', color: '#9ca3af' },
   pharaoh: { label: 'Pharaoh', blurb: 'Died obscenely rich. Buried with the yacht, the RSUs and a crypto wallet.', color: '#fbbf24' },
   zombie: { label: 'Undead', blurb: 'Died in chaos, kept shipping anyway. Still replies to Slack.', color: '#86efac' },
   skeleton: { label: 'Bare bones', blurb: 'Ended early with nothing in the bank. Still rattling about the pivot that almost worked.', color: '#e7e5e4' },
@@ -168,6 +171,8 @@ export function statusOf(path: number[], state: LifeState = stateAt(path)): Stat
   if (d >= 8 && m + c >= 2) return 'silver-fox';
   if (d >= 9 && x < 0.9) return 'retired';
   if (state.visited.length >= 4) return 'nomad';
+  const all = [m, c, x];
+  if (d >= 4 && Math.max(...all) - Math.min(...all) <= 0.25 && Math.max(...all) <= 1.05) return 'npc';
   // lane flavour when the top stat is running hot and clearly leads
   const rates: Record<Stat, number> = { money: m, clout: c, chaos: x };
   const [top, second] = (Object.keys(rates) as Stat[]).sort((a, b) => rates[b] - rates[a]);
