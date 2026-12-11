@@ -16,6 +16,8 @@ import {
   at,
   HEAD,
   HOOD,
+  DRAW,
+  CLOUD,
   type Ctx,
   type Look,
 } from './sprites';
@@ -259,6 +261,68 @@ const EXIT_SCENES: Record<string, Scene> = {
     // cell bars in front
     for (let i = 1; i < FRAME_W; i += 4) x.g.rect(i, 4, 1, 25, '#71717a');
     x.g.rect(0, 4, FRAME_W, 1, '#52525b');
+  },
+
+  // ---- big tech
+  'faang-van-life'(x) {
+    // road + dashes
+    x.g.rect(0, 29, FRAME_W, 3, '#3f3f46');
+    for (let i = 0; i < FRAME_W; i += 6) x.g.rect((i - x.f * 2 + FRAME_W) % FRAME_W, 30, 3, 1, '#facc15');
+    const bob = x.f % 2;
+    const vx = 3;
+    const vy = 12 + bob;
+    const body = mix(x.look.shirt, '#ffffff', 0.25);
+    // surfboard on the roof
+    x.g.rect(vx + 2, vy - 2, 20, 2, '#fde68a');
+    x.g.rect(vx + 4, vy - 2, 16, 1, '#f59e0b');
+    // van body + window with the driver
+    x.g.rect(vx, vy, 25, 13, body);
+    x.g.rect(vx, vy + 9, 25, 4, darken(body, 0.2));
+    x.g.rect(vx + 2, vy + 2, 7, 5, '#bae6fd');
+    x.g.rect(vx + 18, vy + 2, 6, 5, '#bae6fd');
+    const d = { ...x, ox: vx + 1, oy: vy + 1, dy: 0 };
+    x.g.rect(d.ox + 2, d.oy + 2, 5, 4, x.look.skin[0]);
+    x.g.rect(d.ox + 2, d.oy + 1, 5, 1, x.look.hair[0]);
+    x.g.set(d.ox + 3, d.oy + 3, C.eye), x.g.set(d.ox + 5, d.oy + 3, C.eye);
+    // peace sign decal + wheels with turning spokes
+    x.g.art(['.w.', 'www', 'w.w'], vx + 12, vy + 3, { w: C.white });
+    for (const wx of [vx + 4, vx + 19]) {
+      x.g.rect(wx, vy + 12, 4, 4, '#18181b');
+      x.g.set(wx + 1 + (x.f % 2), vy + 13 + ((x.f >> 1) % 2), '#a1a1aa');
+    }
+  },
+  'faang-badge-revoked'(x) {
+    drawBody(x, pal(x.look));
+    eyes.sad(x);
+    mouths.frown(x);
+    // carrying the desk box: plant, mug, monitor stand
+    const bx = x.ox;
+    const by = x.oy + x.dy + 14;
+    x.g.art(['.gg.......', 'gggg.ww...', '.bb..wb.mm', '.bb..ww.mm'], bx + 1, by - 4, { g: C.green, b: C.brown, w: C.white, m: '#52525b' });
+    x.g.rect(bx, by, 12, 5, '#b45309');
+    x.g.rect(bx, by, 12, 1, '#d97706');
+    // badge with a big red X floats away
+    const fy = x.oy - 4 - [0, 1, 2, 3, 4][x.f];
+    x.g.art(['wwww', 'wbbw', 'wwww'], x.ox + 14, fy, { w: C.white, b: x.look.shirt });
+    x.g.art(['r..r', '.rr.', 'r..r'], x.ox + 14, fy, { r: C.red });
+  },
+  'faang-reorg-limbo'(x) {
+    // floating in grey limbo clouds, org chart reshuffling above
+    const fl = [0, -1, -2, -1, 0][x.f];
+    const y = { ...x, oy: x.oy - 1 + fl };
+    DRAW.reorged(y);
+    x.g.art(CLOUD, x.ox - 4, 25, { z: '#52525b', Z: '#3f3f46' });
+    x.g.art(CLOUD, x.ox + 8, 27, { z: '#52525b', Z: '#3f3f46' });
+    // hourglass: still waiting
+    x.g.art(['yyy', '.s.', '.y.', 'sss'], 2, 10, { y: '#a1a1aa', s: x.f < 3 ? C.gold : '#fde68a' });
+  },
+  'faang-rest-and-vest'(x) {
+    DRAW['rest-and-vest'](x);
+    // RSU certificates drifting down
+    for (const [cx, ph] of [[2, 0], [26, 2]] as const) {
+      const t = (x.f + ph) % 5;
+      x.g.art(['ggg', 'gyg'], cx + (t % 2), 4 + t * 3, { g: '#bbf7d0', y: C.gold });
+    }
   },
 };
 
