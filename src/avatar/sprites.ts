@@ -13,10 +13,10 @@ import type { Status } from './status';
 export const FRAME = 32;
 export const FRAMES = 5;
 
-type Px = string | null;
-type Pal = Record<string, Px>;
+export type Px = string | null;
+export type Pal = Record<string, Px>;
 
-class Grid {
+export class Grid {
   g: Px[][] = Array.from({ length: FRAME }, () => Array<Px>(FRAME).fill(null));
   set(x: number, y: number, c: Px) {
     if (x >= 0 && y >= 0 && x < FRAME && y < FRAME) this.g[y][x] = c;
@@ -38,8 +38,8 @@ class Grid {
 
 // ---------------------------------------------------------------- colours
 
-const OUT = '#1b1424';
-const C = {
+export const OUT = '#1b1424';
+export const C = {
   white: '#f8fafc',
   eye: '#1b1424',
   blush: '#f9a8b8',
@@ -65,14 +65,14 @@ const C = {
   brown: '#92603a',
 };
 
-const SKINS: [string, string][] = [
+export const SKINS: [string, string][] = [
   ['#f6d1ae', '#e2a982'],
   ['#e8b48a', '#c98d64'],
   ['#c58a5f', '#a26c45'],
   ['#8f5d3b', '#70462b'],
   ['#ffe0c2', '#efbf98'],
 ];
-const HAIRS: [string, string][] = [
+export const HAIRS: [string, string][] = [
   ['#2a1d17', '#170f0b'],
   ['#6b4226', '#4a2c18'],
   ['#e2b34a', '#b8892c'],
@@ -82,16 +82,16 @@ const HAIRS: [string, string][] = [
   ['#d04a8a', '#9e3366'],
 ];
 
-function hex(c: string) {
+export function hex(c: string) {
   const n = parseInt(c.slice(1), 16);
   return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
 }
-function mix(a: string, b: string, t: number) {
+export function mix(a: string, b: string, t: number) {
   const A = hex(a);
   const B = hex(b);
   return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * t).toString(16).padStart(2, '0')).join('');
 }
-const darken = (c: string, t = 0.25) => mix(c, '#000000', t);
+export const darken = (c: string, t = 0.25) => mix(c, '#000000', t);
 
 export function hashSeed(s: string): number {
   let h = 2166136261;
@@ -105,7 +105,7 @@ export function hashSeed(s: string): number {
 // ---------------------------------------------------------------- art
 
 /** Base character, 12 wide. Rows 0-9 head, 10-15 torso, 16-18 legs. */
-const HEAD = [
+export const HEAD = [
   '...oooooo...',
   '..ohhhhhho..',
   '.ohhhhhhhHo.',
@@ -117,7 +117,7 @@ const HEAD = [
   '..osssssSo..',
   '...oooooo...',
 ];
-const TORSO = [
+export const TORSO = [
   '..occsscco..',
   '.occcccccCo.',
   'occcccccccCo',
@@ -125,9 +125,9 @@ const TORSO = [
   'osocccccCoso',
   '.oopppppPoo.',
 ];
-const LEGS = ['..oppooPpo..', '..offooffo..', '..oooooooo..'];
+export const LEGS = ['..oppooPpo..', '..offooffo..', '..oooooooo..'];
 
-const BABY = [
+export const BABY = [
   '.....oo.....',
   '....ohho....',
   '..oooooooo..',
@@ -146,7 +146,7 @@ const BABY = [
   '..oooooooo..',
 ];
 
-const GHOST_BODY = [
+export const GHOST_BODY = [
   '...oooooo...',
   '..owwwwwwo..',
   '.owwwwwwwWo.',
@@ -159,34 +159,34 @@ const GHOST_BODY = [
   '.owwwwwwwWo.',
   '.owwwwwwwWo.',
 ];
-const GHOST_HEM = [
+export const GHOST_HEM = [
   ['.owwowwowWo.', '..oo.oo.oo..'],
   ['.oowwowwoWo.', '...oo.oo.oo.'],
   ['.owowwowwWo.', '..o.oo.oo.o.'],
 ];
 
-const CROWN = ['y..yy..y', 'yy.yy.yy', 'yyyyyyyy', 'YYrYYbYY'];
-const HALO = ['.yyyy.', 'y....y', '.yyyy.'];
-const WING = ['...oo', '..owo', '.owwo', 'owwwo', 'owwo.', '.oo..'];
-const HEART = ['k.k', 'kkk', '.k.'];
-const CLOUD = ['...zzzz.....', '.zzzzzzzzz..', 'zzzzzzzzzzzz', '.ZZZZZZZZZZ.'];
-const BATTERY = ['ooooooo.', 'or....oo', 'or....oo', 'ooooooo.'];
-const FLAMES = [
+export const CROWN = ['y..yy..y', 'yy.yy.yy', 'yyyyyyyy', 'YYrYYbYY'];
+export const HALO = ['.yyyy.', 'y....y', '.yyyy.'];
+export const WING = ['...oo', '..owo', '.owwo', 'owwwo', 'owwo.', '.oo..'];
+export const HEART = ['k.k', 'kkk', '.k.'];
+export const CLOUD = ['...zzzz.....', '.zzzzzzzzz..', 'zzzzzzzzzzzz', '.ZZZZZZZZZZ.'];
+export const BATTERY = ['ooooooo.', 'or....oo', 'or....oo', 'ooooooo.'];
+export const FLAMES = [
   ['.n..', '.nn.', 'nyn.', 'nyyn', 'nyyn', '.nn.'],
   ['..n.', '.nn.', '.nyn', 'nyyn', 'nyyn', '.nn.'],
   ['....', '.n..', 'nnn.', 'nyyn', 'nyyn', '.nn.'],
 ];
-const NOTE = ['.nn', '.n.', 'nn.', 'nn.'];
-const BRAIN = [
+export const NOTE = ['.nn', '.n.', 'nn.', 'nn.'];
+export const BRAIN = [
   '...bbbbbb...',
   '.bbBbbbBbbb.',
   'bbbbbBbbbBbb',
   'bBbbbbBbbbbb',
   'bbbBbbbbbBbb',
 ];
-const MONEYBAG = ['..tt..', '.oTTo.', 'oaaaao', 'aagGaa', 'aaGgaa', 'oaaaao', '.oooo.'];
-const LOTUS = ['.oppppppppppo.', 'opppPppppPpppo', '.oooooooooooo.'];
-const WIZ_HAT = [
+export const MONEYBAG = ['..tt..', '.oTTo.', 'oaaaao', 'aagGaa', 'aaGgaa', 'oaaaao', '.oooo.'];
+export const LOTUS = ['.oppppppppppo.', 'opppPppppPpppo', '.oooooooooooo.'];
+export const WIZ_HAT = [
   '......hH....',
   '.....hhH....',
   '.....hhhH...',
@@ -196,7 +196,7 @@ const WIZ_HAT = [
   '..hhhhhhyhH.',
   'bbbbbbbbbbbb',
 ];
-const HOOD = [
+export const HOOD = [
   '...cccccc...',
   '..cccccccc..',
   '.ccCddddCcc.',
@@ -208,20 +208,20 @@ const HOOD = [
   '..cCddddCc..',
   '...cccccc...',
 ];
-const GM = ['ggg.mmmmm', 'g.g.m.m.m', 'ggg.m.m.m', '..g......', 'ggg......'];
-const BILL = ['ggggg', 'gGwGg', 'ggggg'];
+export const GM = ['ggg.mmmmm', 'g.g.m.m.m', 'ggg.m.m.m', '..g......', 'ggg......'];
+export const BILL = ['ggggg', 'gGwGg', 'ggggg'];
 
-const mirror = (rows: string[]) => rows.map((r) => [...r].reverse().join(''));
+export const mirror = (rows: string[]) => rows.map((r) => [...r].reverse().join(''));
 
 // ---------------------------------------------------------------- frame state
 
-interface Look {
+export interface Look {
   skin: [string, string];
   hair: [string, string];
   shirt: string;
 }
 
-interface Ctx {
+export interface Ctx {
   g: Grid;
   f: number; // frame 0..4
   look: Look;
@@ -230,10 +230,10 @@ interface Ctx {
   dy: number; // upper-body bob
 }
 
-const BOB = [0, 0, 1, 1, 0];
-const FLOAT = [0, -1, -2, -1, 0];
+export const BOB = [0, 0, 1, 1, 0];
+export const FLOAT = [0, -1, -2, -1, 0];
 
-function pal(look: Look, over: Pal = {}): Pal {
+export function pal(look: Look, over: Pal = {}): Pal {
   return {
     o: OUT,
     s: look.skin[0],
@@ -251,16 +251,16 @@ function pal(look: Look, over: Pal = {}): Pal {
 }
 
 /** Set a pixel relative to the character's head origin (moves with the bob). */
-function at(x: Ctx, px: number, py: number, c: Px) {
+export function at(x: Ctx, px: number, py: number, c: Px) {
   x.g.set(x.ox + px, x.oy + x.dy + py, c);
 }
 
-function shadow(x: Ctx, width = 8, y = 29) {
+export function shadow(x: Ctx, width = 8, y = 29) {
   const left = x.ox + 6 - Math.floor(width / 2);
   x.g.rect(left, y, width, 1, C.shadow);
 }
 
-function drawBody(x: Ctx, p: Pal, legsDy = 0) {
+export function drawBody(x: Ctx, p: Pal, legsDy = 0) {
   x.g.art(LEGS, x.ox, x.oy + 16 + legsDy, p);
   x.g.art(TORSO, x.ox, x.oy + 10 + x.dy, p);
   x.g.art(HEAD, x.ox, x.oy + x.dy, p);
@@ -268,7 +268,7 @@ function drawBody(x: Ctx, p: Pal, legsDy = 0) {
 
 // ---------------------------------------------------------------- faces
 
-const eyes = {
+export const eyes = {
   normal(x: Ctx, dx = 0) {
     if (x.f === 4) {
       at(x, 2 + dx, 5, C.eye), at(x, 3 + dx, 5, C.eye), at(x, 7 + dx, 5, C.eye), at(x, 8 + dx, 5, C.eye);
@@ -313,7 +313,7 @@ const eyes = {
   },
 };
 
-const mouths = {
+export const mouths = {
   smile(x: Ctx) {
     at(x, 4, 6, C.eye), at(x, 5, 7, C.eye), at(x, 6, 7, C.eye), at(x, 7, 6, C.eye);
   },
@@ -337,11 +337,11 @@ const mouths = {
   },
 };
 
-function blush(x: Ctx) {
+export function blush(x: Ctx) {
   at(x, 2, 6, C.blush), at(x, 9, 6, C.blush);
 }
 
-function sparkle(g: Grid, cx: number, cy: number, big: boolean, c = C.white) {
+export function sparkle(g: Grid, cx: number, cy: number, big: boolean, c = C.white) {
   g.set(cx, cy, c);
   g.set(cx - 1, cy, c), g.set(cx + 1, cy, c), g.set(cx, cy - 1, c), g.set(cx, cy + 1, c);
   if (big) g.set(cx - 2, cy, c), g.set(cx + 2, cy, c), g.set(cx, cy - 2, c), g.set(cx, cy + 2, c);
@@ -349,9 +349,9 @@ function sparkle(g: Grid, cx: number, cy: number, big: boolean, c = C.white) {
 
 // ---------------------------------------------------------------- statuses
 
-type Draw = (x: Ctx) => void;
+export type Draw = (x: Ctx) => void;
 
-const DRAW: Record<Status, Draw> = {
+export const DRAW: Record<Status, Draw> = {
   newborn(x) {
     const p = pal(x.look, { w: mix(x.look.shirt, '#ffffff', 0.65), W: mix(x.look.shirt, '#ffffff', 0.35) });
     const rock = [0, 1, 1, 0, 0][x.f];
@@ -1458,7 +1458,7 @@ const DRAW: Record<Status, Draw> = {
 
 // ---------------------------------------------------------------- baking
 
-function lookFor(lane: Lane | null, seed: string): Look {
+export function lookFor(lane: Lane | null, seed: string): Look {
   const h = hashSeed(seed || 'you');
   return {
     skin: SKINS[h % SKINS.length],
@@ -1473,11 +1473,10 @@ export function frameGrid(status: Status, lane: Lane | null, seed: string, f: nu
   return g.g;
 }
 
-const cache = new Map<string, string>();
+export const cache = new Map<string, string>();
 
-/** Data URL of a 160x32 PNG sprite sheet (5 frames, left to right). */
-export function spriteSheet(status: Status, lane: Lane | null, seed: string): string {
-  const key = `${status}|${lane}|${seed}`;
+/** Bake any 5-frame drawing into a cached 160x32 PNG sprite sheet (data URL). */
+export function bake(key: string, draw: (g: Grid, f: number) => void): string {
   const hit = cache.get(key);
   if (hit) return hit;
   const canvas = document.createElement('canvas');
@@ -1485,10 +1484,11 @@ export function spriteSheet(status: Status, lane: Lane | null, seed: string): st
   canvas.height = FRAME;
   const ctx = canvas.getContext('2d')!;
   for (let f = 0; f < FRAMES; f++) {
-    const grid = frameGrid(status, lane, seed, f);
+    const g = new Grid();
+    draw(g, f);
     for (let y = 0; y < FRAME; y++)
       for (let x = 0; x < FRAME; x++) {
-        const c = grid[y][x];
+        const c = g.g[y][x];
         if (!c) continue;
         ctx.fillStyle = c;
         ctx.fillRect(f * FRAME + x, y, 1, 1);
@@ -1497,4 +1497,9 @@ export function spriteSheet(status: Status, lane: Lane | null, seed: string): st
   const url = canvas.toDataURL('image/png');
   cache.set(key, url);
   return url;
+}
+
+/** Sprite sheet for a status (5 frames, left to right). */
+export function spriteSheet(status: Status, lane: Lane | null, seed: string): string {
+  return bake(`${status}|${lane}|${seed}`, (g, f) => DRAW[status]({ g, f, look: lookFor(lane, seed), ox: 10, oy: 10, dy: BOB[f] }));
 }
