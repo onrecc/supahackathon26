@@ -17,6 +17,7 @@ export type Status =
   | 'pivoting'
   | 'rest-and-vest'
   | 'reorged'
+  | 'galaxy-brain'
   | 'grinding'
   | 'loaded'
   | 'famous'
@@ -48,6 +49,7 @@ export const STATUSES: Status[] = [
   'pivoting',
   'rest-and-vest',
   'reorged',
+  'galaxy-brain',
   'ascended',
   'ghost',
 ];
@@ -72,6 +74,7 @@ export const STATUS_INFO: Record<Status, { label: string; blurb: string; color: 
   pivoting: { label: 'Pivoting', blurb: 'Fourteenth pivot this quarter. The arrows never stop spinning.', color: '#fb923c' },
   'rest-and-vest': { label: 'Rest & vest', blurb: 'Asleep in the nap pod. RSUs vesting at a steady 12 per minute.', color: '#60a5fa' },
   reorged: { label: 'Reorged', blurb: 'New manager every Monday. The org chart reshuffles while you watch.', color: '#93c5fd' },
+  'galaxy-brain': { label: 'Galaxy brain', blurb: 'Your takes have their own gravity. Brain visibly outgrowing skull.', color: '#e879f9' },
   ghost: { label: 'Ghost', blurb: 'Life over. Still haunting LinkedIn.', color: '#e0e7ff' },
   ascended: { label: 'Ascended', blurb: 'Lived the whole thing and earned a halo for it.', color: '#fde68a' },
 };
@@ -81,6 +84,7 @@ const FLAVOR: Partial<Record<Lane, Partial<Record<Stat, Status>>>> = {
   founder: { clout: 'visionary', chaos: 'pivoting' },
   faang: { money: 'rest-and-vest', chaos: 'reorged' },
   crypto: { money: 'whale', chaos: 'degen' },
+  ai: { clout: 'galaxy-brain' },
 };
 
 /** Status of a life at `path`. Rules are checked top to bottom; first match wins. */

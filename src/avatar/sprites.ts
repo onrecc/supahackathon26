@@ -177,6 +177,13 @@ const FLAMES = [
   ['....', '.n..', 'nnn.', 'nyyn', 'nyyn', '.nn.'],
 ];
 const NOTE = ['.nn', '.n.', 'nn.', 'nn.'];
+const BRAIN = [
+  '...bbbbbb...',
+  '.bbBbbbBbbb.',
+  'bbbbbBbbbBbb',
+  'bBbbbbBbbbbb',
+  'bbbBbbbbbBbb',
+];
 const BILL = ['ggggg', 'gGwGg', 'ggggg'];
 
 const mirror = (rows: string[]) => rows.map((r) => [...r].reverse().join(''));
@@ -709,6 +716,28 @@ const DRAW: Record<Status, Draw> = {
     if (x.f === 2) x.g.rect(x.ox + 5, top, 3, 2, cols[3]);
     // floating question mark
     if (x.f >= 1 && x.f <= 3) x.g.art(['qq.', '..q', '.q.', '...', '.q.'], x.ox + 13, x.oy + x.dy, { q: C.white });
+  },
+
+  'galaxy-brain'(x) {
+    // stars orbit behind
+    for (let k = 0; k < 6; k++) {
+      const a = (k / 6) * Math.PI * 2 + (x.f / 5) * (Math.PI / 3);
+      const sx = Math.round(x.ox + 5.5 + Math.cos(a) * 12);
+      const sy = Math.round(x.oy + 2 + Math.sin(a) * 5);
+      x.g.set(sx, sy, k % 2 ? '#f5d0fe' : C.white);
+    }
+    shadow(x);
+    drawBody(x, pal(x.look));
+    eyes.happy(x);
+    mouths.smirk(x);
+    // brain bulging out of the top of the head, glow pulses
+    const glow = [0.0, 0.15, 0.3, 0.15, 0.0][x.f];
+    const b = mix('#f0abfc', '#ffffff', glow);
+    x.g.art(BRAIN, x.ox, x.oy + x.dy - 4, { b, B: '#c026d3' });
+    for (let i = 1; i <= 10; i++) at(x, i, 1, i % 2 ? b : '#c026d3');
+    if (x.f === 2) {
+      for (const [rx, ry] of [[-2, -4], [13, -4], [5, -7], [-1, -7], [12, -7]]) at(x, rx, ry, '#f5d0fe');
+    }
   },
 
   struggling(x) {
