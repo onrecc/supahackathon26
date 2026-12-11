@@ -6,6 +6,7 @@ import { Graveyard } from './Graveyard';
 import { Avatar, Hud, fmtMoney, netWorth } from './Hud';
 import { PixelIcon } from './PixelIcon';
 import { GlitchFork } from './GlitchFork';
+import { shareCardPng } from './avatar/shareCard';
 import { ageAt, endingOf, MAX_DEPTH, pathKey, possibleLives, sceneAt, stateAt } from './content/engine';
 
 /** Every distinct life a player could live (scene variants x choices). */
@@ -89,14 +90,37 @@ function Timeline({ path, seed, last }: { path: number[]; seed: number; last?: n
 
 function ShareVote({ path, seed }: { path: number[]; seed: number }) {
   const [copied, setCopied] = useState(false);
+  const [card, setCard] = useState<File | null>(null);
   const ending = endingOf(path, seed);
-  if (!ending) return null;
   const age = path.length < MAX_DEPTH ? ageAt(path.length) : 60;
+  const key = path.join('');
+  // render the image card up front: iOS only allows share() straight from the tap
+  useEffect(() => {
+    if (!ending) return;
+    let live = true;
+    const st = stateAt(path, seed);
+    shareCardPng({
+      endingId: ending.id,
+      seed: key,
+      lane: st.lane,
+      title: ending.title,
+      epitaph: ending.epitaph,
+      subtitle: `${path.length < MAX_DEPTH ? `died at ${age}` : 'lived to the grave'} · worth ${fmtMoney(netWorth(st.money))}`,
+      site: SITE_URL,
+    })
+      .then((blob) => live && setCard(new File([blob], 'my-ending.png', { type: 'image/png' })))
+      .catch(() => {});
+    return () => {
+      live = false;
+    };
+  }, [ending?.id, key, seed]);
+  if (!ending) return null;
   const text = `I died at ${age}: "${ending.title}" ${ending.emoji} what's your ending?`;
   const share = async () => {
     if (navigator.share) {
+      const withCard = card && navigator.canShare?.({ files: [card] }) ? { files: [card] } : {};
       try {
-        await navigator.share({ title: 'fork my life.', text, url: SITE_URL });
+        await navigator.share({ title: 'fork my life.', text: `${text} ${SITE_URL}`, ...withCard });
         return;
       } catch (e) {
         if ((e as Error).name === 'AbortError') return;
@@ -110,14 +134,29 @@ function ShareVote({ path, seed }: { path: number[]; seed: number }) {
       window.open(`https://x.com/intent/post?text=${encodeURIComponent(`${text} ${SITE_URL}`)}`, '_blank');
     }
   };
+  const download = () => {
+    if (!card) return;
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(card);
+    a.download = card.name;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  };
   return (
-    <div className="grid grid-cols-2 gap-2">
-      <a href={VOTE_URL} target="_blank" rel="noopener" className="btn-pixel py-2.5 text-xs text-center">
-        vote for us 🗳️
-      </a>
-      <button onClick={share} className="btn-ghost py-2.5">
-        {copied ? 'copied!' : 'share my ending'}
-      </button>
+    <div className="space-y-2">
+      <div className="grid grid-cols-2 gap-2">
+        <a href={VOTE_URL} target="_blank" rel="noopener" className="btn-pixel py-2.5 text-xs text-center">
+          vote for us 🗳️
+        </a>
+        <button onClick={share} className="btn-ghost py-2.5">
+          {copied ? 'copied!' : 'share my ending'}
+        </button>
+      </div>
+      {card && (
+        <button onClick={download} className="w-full font-pixel text-[10px] text-zinc-500 hover:text-[#3ecf8e]">
+          download share card (png)
+        </button>
+      )}
     </div>
   );
 }
