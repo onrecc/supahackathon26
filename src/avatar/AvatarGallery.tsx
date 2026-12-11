@@ -1,5 +1,6 @@
 import { ENDINGS } from '../content/core';
 import { LANE_INFO, LANES } from '../content/types';
+import { MIDWAY_IDS, midwayTitle } from './endings';
 import { PixelAvatar } from './PixelAvatar';
 import { spriteSheet } from './sprites';
 import { STATUS_INFO, STATUSES } from './status';
@@ -32,6 +33,21 @@ export function AvatarGallery() {
           <div key={s} className="flex items-center gap-3">
             <span className="w-24 text-xs text-zinc-400">{STATUS_INFO[s].label}</span>
             <img src={spriteSheet(s, 'founder', 'gallery')} alt="" width={400} height={80} style={{ imageRendering: 'pixelated' }} className="bg-zinc-900 rounded" />
+          </div>
+        ))}
+      </div>
+
+      <h2 className="text-lg font-semibold mb-1">Midway, age 26 ({MIDWAY_IDS.length})</h2>
+      <p className="text-xs text-zinc-500 mb-3">Lane at 26 x leading stats x on track or not. Hover for details.</p>
+      <div className="mb-8">
+        {LANES.map((lane) => (
+          <div key={lane} className="flex flex-wrap gap-0.5 mb-1 items-center">
+            <span className="w-20 text-xs shrink-0" style={{ color: LANE_INFO[lane].color }}>
+              {LANE_INFO[lane].label}
+            </span>
+            {MIDWAY_IDS.filter((id) => id.split('.')[1] === lane).map((id) => (
+              <PixelAvatar key={id} status="grinding" lane={lane} seed="gallery" ending={id} size={64} title={midwayTitle(id)} />
+            ))}
           </div>
         ))}
       </div>

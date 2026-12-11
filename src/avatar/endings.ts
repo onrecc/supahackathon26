@@ -1,4 +1,5 @@
-import { LANE_INFO, LANES, type Lane, type Ordering, type Stat, type Tier } from '../content/types';
+import { MAX_DEPTH, TIER_AT, type LifeState } from '../content/engine';
+import { LANE_INFO, LANES, ORDERINGS, STATS, TIERS, type Lane, type Ordering, type Stat, type Tier } from '../content/types';
 import {
   bake,
   blush,
@@ -775,6 +776,71 @@ function drawSecret(id: string, seed: string): Draw {
   };
 }
 
+// ---------------------------------------------------------------- midway
+
+/**
+ * Midway portraits: the turning point at 26, when the engine locks in your
+ * lane at 26 (half of every full ending's id). Lane at 26 x leading stats x
+ * whether the top stat is on pace for the high tier: 6 x 6 x 2 = 72.
+ */
+export const midwayId = (lane: Lane, ordering: Ordering, tier: Tier) => `mid.${lane}.${ordering}.${tier}`;
+
+export const MIDWAY_IDS: string[] = LANES.flatMap((l) => ORDERINGS.flatMap((o) => TIERS.map((t) => midwayId(l, o, t))));
+
+/** Midway id for a life in progress, once it has a lane at 26. */
+export function midwayOf(s: LifeState, depth: number): string | null {
+  if (!s.midLane || s.endingId || depth <= 0) return null;
+  const ranked = [...STATS].sort((a, b) => s[b] - s[a]);
+  const ordering = `${ranked[0]}-${ranked[1]}` as Ordering;
+  const pace = (s[ranked[0]] * MAX_DEPTH) / depth;
+  return midwayId(s.midLane, ordering, pace >= TIER_AT ? 'hi' : 'lo');
+}
+
+/** Hover label for a midway portrait. */
+export function midwayTitle(id: string): string {
+  const [, lane, ordering, tier] = id.split('.');
+  const [top, second] = ordering.split('-');
+  const who = LANE_INFO[lane as Lane]?.label ?? lane;
+  return `Age 26, the big bet: ${who}, ${top} first, ${second} second, ${tier === 'hi' ? 'on track for greatness' : 'still finding the gear'}`;
+}
+
+function signpost(g: Grid, f: number, lane: Lane) {
+  // a fork in the road: two arrows, one in your lane colour
+  const col = LANE_INFO[lane].color;
+  g.rect(4, 8, 1, 19, C.brown);
+  const wob = f === 2 ? 1 : 0;
+  g.art(['oooo.', 'llllo', 'oooo.'], 3, 9 + wob, { o: darken(col, 0.3), l: col });
+  g.art(['.ooo', 'oggg', '.ooo'], 1, 13, { o: '#52525b', g: '#a1a1aa' });
+  // "26" on the post
+  g.art(['ww.ww', '.w.w.', 'w..ww', 'ww.ww'], 1, 18, { w: C.white });
+}
+
+function paceChart(g: Grid, f: number, tier: Tier) {
+  g.rect(24, 1, 8, 7, '#18181b');
+  const pts = tier === 'hi' ? [5, 4, 4, 2, 1, 0] : [3, 2, 4, 3, 5, 4];
+  const shown = 2 + Math.min(4, f);
+  for (let i = 0; i < shown; i++) g.set(25 + i, 2 + pts[i], tier === 'hi' ? C.green : C.red);
+  if (tier === 'hi' && f >= 3) g.set(31, 1, '#bbf7d0');
+}
+
+function drawMidway(lane: Lane, ordering: Ordering, tier: Tier, seed: string): Draw {
+  const [top, second] = ORDER_STATS(ordering);
+  return (g, f) => {
+    const look = lookFor(lane, seed);
+    const groundY = 27;
+    // the road forks under your feet
+    g.rect(0, groundY, FRAME_W, 5, '#3f3f46');
+    for (let i = 0; i < FRAME_W; i += 5) g.rect(i, groundY + 2, 2, 1, '#71717a');
+    secondStat(g, f, second, groundY);
+    signpost(g, f, lane);
+    paceChart(g, f, tier);
+    const x: Ctx = { g, f, look, ox: 11, oy: 9, dy: BOB[f] };
+    drawBody(x, pal(look));
+    laneProp(x, lane);
+    topStat(x, top);
+  };
+}
+
 // ---------------------------------------------------------------- public
 
 const FALLBACK: Draw = (g, f) => {
@@ -787,6 +853,8 @@ const FALLBACK: Draw = (g, f) => {
 /** The drawing for an ending id; unknown ids get a plain portrait. */
 export function endingDraw(id: string, seed: string): Draw {
   if (SECRET_SCENES[id]) return drawSecret(id, seed);
+  const mid = id.match(/^mid\.([a-z]+)\.([a-z]+-[a-z]+)\.(hi|lo)$/);
+  if (mid) return drawMidway(mid[1] as Lane, mid[2] as Ordering, mid[3] as Tier, seed);
   const full = id.split('.');
   if (full.length === 4) return drawFull(full[0] as Lane, full[1] as Lane, full[2] as Ordering, full[3] as Tier, seed);
   const m = id.match(/^(.*)-(money|clout|chaos)$/);
