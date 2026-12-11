@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { ensureSession, supabase, type LifeRow } from './supabase';
 import { isLiving, useLives } from './useLives';
 import { Tree } from './Tree';
+import { Graveyard } from './Graveyard';
 import { Avatar, Hud, fmtMoney, netWorth } from './Hud';
 import { PixelIcon } from './PixelIcon';
 import { GlitchFork } from './GlitchFork';
@@ -145,54 +146,6 @@ function EndingCard({ path, seed, others }: { path: number[]; seed: number; othe
   );
 }
 
-function Graveyard({ lives, myLifeId }: { lives: LifeRow[]; myLifeId: string | null }) {
-  const groups = useMemo(() => {
-    const m = new Map<string, LifeRow[]>();
-    for (const l of lives) {
-      if (!l.finished) continue;
-      const id = endingOf(l.path, l.seed)?.id; // recompute from path so content changes stay consistent
-      if (id) m.set(id, [...(m.get(id) ?? []), l]);
-    }
-    return [...m.entries()].sort((a, b) => b[1].length - a[1].length);
-  }, [lives]);
-  return (
-    <div className="max-w-xl mx-auto">
-      <div className="flex items-baseline justify-between mb-3">
-        <h2 className="font-pixel text-sm">graveyard</h2>
-        <span className="font-pixel text-[10px] text-zinc-500">
-          {groups.length}/{ENDINGS.length} endings found
-        </span>
-      </div>
-      {groups.length === 0 && <p className="text-sm text-zinc-500">Nobody has died yet.</p>}
-      <ul className="space-y-2">
-        {groups.map(([id, ls]) => {
-          const e = ENDING_BY_ID[id];
-          if (!e) return null;
-          return (
-            <li key={id} className="rise pixel-box p-2.5">
-              <div className="flex items-center gap-2">
-                <Avatar lane={stateAt(ls[0].path, ls[0].seed).lane} depth={MAX_DEPTH} size={40} path={ls[0].path} lifeSeed={ls[0].seed} />
-                <span className="text-sm flex-1">{e.title}</span>
-                <span className="font-pixel text-[10px] text-zinc-400">×{ls.length}</span>
-              </div>
-              <div className="flex flex-wrap gap-1 mt-1.5">
-                {ls.slice(-40).map((l) => (
-                  <span
-                    key={l.id}
-                    className={`font-pixel text-[9px] px-1.5 py-0.5 ${l.id === myLifeId ? 'bg-[#3ecf8e] text-black' : 'bg-zinc-800 text-zinc-300'}`}
-                  >
-                    {l.initials?.trim() || '???'}
-                  </span>
-                ))}
-              </div>
-            </li>
-          );
-        })}
-      </ul>
-    </div>
-  );
-}
-
 type Reveal = { atPath: number[]; picked: number; pct: number[] } | null;
 
 export default function App() {
@@ -208,9 +161,15 @@ export default function App() {
   const [reveal, setReveal] = useState<Reveal>(null);
   const [initials, setInitials] = useState('');
   const [tab, setTab] = useState<'tree' | 'graves'>('tree');
+  /** grave picked in the graveyard, and a life pinned in the tree via "show in tree" */
+  const [graveId, setGraveId] = useState<string | null>(null);
+  const [pinned, setPinned] = useState<LifeRow | null>(null);
   const [error, setError] = useState<string | null>(null);
   const revealTimer = useRef<number | null>(null);
   const isMobile = useIsMobile();
+  useEffect(() => {
+    setPinned(null); // your own life takes the tree back as soon as you choose
+  }, [myLife?.path.length]);
   useEffect(() => {
     panelRef.current?.scrollTo({ top: 0 });
   }, [myLife?.path.length, myLife?.finished, reveal === null]);
@@ -319,7 +278,7 @@ export default function App() {
     <>
       <div className="stage flex flex-col md:grid md:grid-cols-[3fr_2fr]">
         {/* left 60%: live git tree */}
-        <section className={`relative ${playing ? 'h-[28dvh]' : 'h-[55dvh]'} md:h-auto min-h-0 shrink-0 transition-[height] duration-300 border-b-2 md:border-b-0 md:border-r-2 border-[#2e2e2e] bg-[#0c0c0c]`}>
+        <section className={`relative ${playing ? (tab === 'graves' ? 'h-[62dvh]' : 'h-[28dvh]') : 'h-[55dvh]'} md:h-auto min-h-0 shrink-0 transition-[height] duration-300 border-b-2 md:border-b-0 md:border-r-2 border-[#2e2e2e] bg-[#0c0c0c]`}>
           {playing && (
             <div className="absolute top-3 left-3 z-10 flex gap-1">
               <button onClick={() => setTab('tree')} className={`tab ${tab === 'tree' ? 'tab-on' : ''}`}>
@@ -332,11 +291,36 @@ export default function App() {
           )}
           {tab === 'tree' || !playing ? (
             <div className="absolute inset-0 p-3">
-              <Tree lives={lives} myPath={treePath} mySeed={playing ? mySeed : focus.seed} ghost={!playing} dimOthers={!playing} now={now} />
+              <Tree
+                lives={lives}
+                myPath={pinned ? pinned.path : treePath}
+                mySeed={pinned ? pinned.seed : playing ? mySeed : focus.seed}
+                ghost={!playing && !pinned}
+                dimOthers={!playing || !!pinned}
+                now={now}
+              />
+              {pinned && (
+                <button
+                  onClick={() => setPinned(null)}
+                  className="absolute top-3 right-3 tab tab-on"
+                  title="Stop highlighting this life"
+                >
+                  {pinned.initials?.trim() || '???'}'s life · x
+                </button>
+              )}
             </div>
           ) : (
-            <div className="absolute inset-0 overflow-y-auto thin-scroll p-5 pt-14">
-              <Graveyard lives={lives} myLifeId={lifeId} />
+            <div className="absolute inset-0">
+              <Graveyard
+                lives={lives}
+                myLifeId={lifeId}
+                selectedId={graveId}
+                onSelect={setGraveId}
+                onShowInTree={(l) => {
+                  setPinned(l);
+                  setTab('tree');
+                }}
+              />
             </div>
           )}
           {!playing && (
@@ -462,7 +446,7 @@ export default function App() {
                   <button onClick={startLife} disabled={busy} className="btn-ghost py-2">
                     fork a new life
                   </button>
-                  <button onClick={() => setTab('graves')} className="btn-ghost py-2">
+                  <button onClick={() => { setGraveId(lifeId); setTab('graves'); }} className="btn-ghost py-2">
                     see the graveyard
                   </button>
                 </div>
