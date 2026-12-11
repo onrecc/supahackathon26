@@ -176,6 +176,7 @@ const FLAMES = [
   ['..n.', '.nn.', '.nyn', 'nyyn', 'nyyn', '.nn.'],
   ['....', '.n..', 'nnn.', 'nyyn', 'nyyn', '.nn.'],
 ];
+const NOTE = ['.nn', '.n.', 'nn.', 'nn.'];
 const BILL = ['ggggg', 'gGwGg', 'ggggg'];
 
 const mirror = (rows: string[]) => rows.map((r) => [...r].reverse().join(''));
@@ -356,6 +357,30 @@ const DRAW: Record<Status, Draw> = {
     at(x, 5, -1, OUT), at(x, 6, -1, OUT);
     const w = [6, 4, 2, 4, 6][x.f];
     for (let i = 0; i < w; i++) at(x, 6 - w / 2 + i, -2, i < w / 2 ? C.red : C.blueD);
+  },
+
+  teen(x) {
+    // nodding to the beat
+    x.dy = [0, 1, 0, 1, 0][x.f];
+    shadow(x);
+    drawBody(x, pal(x.look));
+    eyes.normal(x);
+    mouths.smirk(x);
+    // hoodie strings
+    at(x, 4, 11, C.white), at(x, 4, 12, C.white), at(x, 7, 11, C.white), at(x, 7, 12, C.white);
+    // headphones: band over the head, cups over the ears
+    for (let i = 2; i <= 9; i++) at(x, i, -1, '#3f3f46');
+    at(x, 1, 0, '#3f3f46'), at(x, 10, 0, '#3f3f46'), at(x, 0, 1, '#3f3f46'), at(x, 11, 1, '#3f3f46');
+    for (const cx of [-1, 10]) {
+      for (let r = 3; r <= 6; r++) at(x, cx, r, '#27272a'), at(x, cx + 1, r, '#27272a');
+      at(x, cx + (cx < 0 ? 0 : 1), 4, x.look.shirt), at(x, cx + (cx < 0 ? 0 : 1), 5, x.look.shirt);
+    }
+    for (const r of [2]) at(x, -1, r, '#3f3f46'), at(x, 12, r, '#3f3f46');
+    // notes drift up and away
+    for (const [ph, nx] of [[0, 14], [2.5, 16]] as const) {
+      const t = Math.floor((x.f + ph) % 5);
+      if (t < 4) x.g.art(NOTE, x.ox + nx + (t > 1 ? 1 : 0), x.oy + 4 - t * 2, { n: t === 3 ? '#a78bfa' : '#c4b5fd' });
+    }
   },
 
   grinding(x) {

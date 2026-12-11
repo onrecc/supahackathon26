@@ -7,6 +7,7 @@ import { MAX_DEPTH, stateAt, type LifeState } from '../content/engine';
 export type Status =
   | 'newborn'
   | 'kid'
+  | 'teen'
   | 'grinding'
   | 'loaded'
   | 'famous'
@@ -21,6 +22,7 @@ export type Status =
 export const STATUSES: Status[] = [
   'newborn',
   'kid',
+  'teen',
   'grinding',
   'loaded',
   'famous',
@@ -36,6 +38,7 @@ export const STATUSES: Status[] = [
 export const STATUS_INFO: Record<Status, { label: string; blurb: string; color: string }> = {
   newborn: { label: 'Fresh spawn', blurb: 'Zero years old. Infinite potential. Zero runway.', color: '#f9a8d4' },
   kid: { label: 'Gifted kid', blurb: 'Propeller hat, lemonade stand, already pitching investors at recess.', color: '#86efac' },
+  teen: { label: 'Teen hustler', blurb: 'Headphones on, reselling sneakers, ignoring everyone over 20.', color: '#c4b5fd' },
   grinding: { label: 'Grinding', blurb: 'Heads down, shipping. Loading bar never quite fills.', color: '#93c5fd' },
   loaded: { label: 'Loaded', blurb: 'Money printer goes brrr. Sunglasses stay on indoors.', color: '#facc15' },
   famous: { label: 'Main character', blurb: 'Everyone knows your name. Nobody knows your product.', color: '#f472b6' },
@@ -58,6 +61,7 @@ export function statusOf(path: number[], state: LifeState = stateAt(path)): Stat
     return state.money + state.clout >= 18 ? 'ascended' : 'ghost';
   }
   if (d === 1) return 'kid';
+  if (d === 2) return 'teen';
   const m = state.money / d;
   const c = state.clout / d;
   const x = state.chaos / d;
