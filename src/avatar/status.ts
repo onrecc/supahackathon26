@@ -8,6 +8,7 @@ export type Status =
   | 'newborn'
   | 'kid'
   | 'teen'
+  | 'midlife-crisis'
   | 'grinding'
   | 'loaded'
   | 'famous'
@@ -31,6 +32,7 @@ export const STATUSES: Status[] = [
   'burnt-out',
   'struggling',
   'broke',
+  'midlife-crisis',
   'ascended',
   'ghost',
 ];
@@ -47,6 +49,7 @@ export const STATUS_INFO: Record<Status, { label: string; blurb: string; color: 
   'burnt-out': { label: 'Burnt out', blurb: 'Running on cold brew and spite. Battery at 3%.', color: '#a1a1aa' },
   struggling: { label: 'Struggling', blurb: 'A small personal rain cloud follows you to standup.', color: '#60a5fa' },
   broke: { label: 'Broke', blurb: 'Wallet so empty a moth moved in.', color: '#a8a29e' },
+  'midlife-crisis': { label: 'Midlife crisis', blurb: 'New leather jacket, new guitar, new pronunciation of "synergy".', color: '#f87171' },
   ghost: { label: 'Ghost', blurb: 'Life over. Still haunting LinkedIn.', color: '#e0e7ff' },
   ascended: { label: 'Ascended', blurb: 'Lived the whole thing and earned a halo for it.', color: '#fde68a' },
 };
@@ -67,6 +70,7 @@ export function statusOf(path: number[], state: LifeState = stateAt(path)): Stat
   const x = state.chaos / d;
   if (m + c >= 2 && m >= 0.7 && c >= 0.7) return 'thriving';
   if (d >= 3 && x >= 1.2 && m + c < 1.2) return 'burnt-out';
+  if (d >= 8 && x >= 1) return 'midlife-crisis';
   if (x >= (d <= 2 ? 1.5 : 1.3)) return 'unhinged';
   if (state.money < 0) return 'broke';
   if (m >= 1) return 'loaded';

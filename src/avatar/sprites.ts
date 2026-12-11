@@ -504,6 +504,30 @@ const DRAW: Record<Status, Draw> = {
     }
   },
 
+  'midlife-crisis'(x) {
+    shadow(x, 10);
+    // leather jacket over a lane-coloured tee
+    const look = { ...x.look, shirt: '#27272a' };
+    drawBody(x, pal(look, { C: '#18181b' }));
+    for (const r of [10, 11, 12]) at(x, 5, r, x.look.shirt), at(x, 6, r, x.look.shirt);
+    // receding hairline + earring
+    for (let i = 4; i <= 7; i++) at(x, i, 1, x.look.skin[0]), at(x, i, 2, x.look.skin[0]);
+    at(x, 1, 6, C.gold);
+    eyes.normal(x);
+    mouths.grin(x);
+    // guitar: red body across the hips, neck up to the right
+    const gp = { r: C.red, R: '#991b1b', n: C.brown, w: C.white, o: OUT };
+    x.g.art(['.rr..', 'rrrr.', 'rwwrn', 'rrrr.', '.RR..'], x.ox + 2, x.oy + x.dy + 11, gp);
+    for (let i = 0; i < 5; i++) at(x, 7 + i, 12 - i, C.brown);
+    at(x, 12, 6, OUT), at(x, 13, 6, OUT), at(x, 12, 7, OUT);
+    // strum: hand bounces, sound waves
+    at(x, 4, 12 + (x.f % 2), x.look.skin[0]);
+    if (x.f % 2 === 0) {
+      x.g.set(x.ox - 2, x.oy + x.dy + 11, C.gold), x.g.set(x.ox - 3, x.oy + x.dy + 10, C.gold);
+      x.g.set(x.ox - 2, x.oy + x.dy + 15, C.gold), x.g.set(x.ox - 3, x.oy + x.dy + 16, C.gold);
+    } else x.g.set(x.ox - 3, x.oy + x.dy + 13, C.gold), x.g.set(x.ox - 4, x.oy + x.dy + 13, C.gold);
+  },
+
   struggling(x) {
     shadow(x);
     drawBody(x, pal(x.look));
