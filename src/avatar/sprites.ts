@@ -572,6 +572,30 @@ const DRAW: Record<Status, Draw> = {
     if (shine[0] > 0) x.g.set(x.ox + shine[0], x.oy + x.dy + shine[1], C.white);
   },
 
+  degen(x) {
+    // candle chart on the left: two green candles, then a red one that keeps falling
+    const base = x.oy + 2;
+    const candle = (cx: number, top: number, h: number, c: string) => {
+      x.g.rect(cx, top, 2, h, c);
+      x.g.set(cx, top - 1, c), x.g.set(cx + 1, top + h, c);
+    };
+    candle(1, base + 6, 3, C.green);
+    candle(4, base + 3, 4, C.green);
+    candle(7, base + 3, 3 + x.f * 2, C.red);
+    x.g.rect(0, base + 15, 10, 1, '#52525b');
+    shadow(x);
+    drawBody(x, pal(x.look));
+    // wide panicked eyes, wobbly mouth
+    for (const ex of [3, 8]) at(x, ex, 4, C.white), at(x, ex, 5, C.eye);
+    for (let i = 4; i <= 7; i++) at(x, i, 7 - ((i + x.f) % 2), C.eye);
+    // HODL headband
+    for (let i = 1; i <= 10; i++) at(x, i, 3, C.red);
+    at(x, 11, 3, C.red), at(x, 12, 4 + (x.f % 2), C.red);
+    // panic sweat on both sides
+    const t = x.f % 3;
+    at(x, -1, 5 + t, C.blue), at(x, 12, 6 + t, C.blue);
+  },
+
   struggling(x) {
     shadow(x);
     drawBody(x, pal(x.look));
