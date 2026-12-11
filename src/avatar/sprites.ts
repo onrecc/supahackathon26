@@ -963,6 +963,37 @@ const DRAW: Record<Status, Draw> = {
     if (x.f === 2) sparkle(x.g, x.ox + 3, gy + 1, false, '#fef08a');
   },
 
+  'gpu-baron'(x) {
+    // stack of three GPUs on the left, fans spinning
+    const fans = [
+      ['.k.', 'kkk', '.k.'],
+      ['k.k', '.k.', 'k.k'],
+    ];
+    for (let n = 0; n < 3; n++) {
+      const gy = x.oy + 6 + n * 7;
+      x.g.rect(0, gy, 10, 6, '#27272a');
+      x.g.rect(0, gy, 10, 1, '#3f3f46');
+      x.g.rect(0, gy + 5, 10, 1, n === 0 ? C.green : '#16a34a');
+      for (const fx of [1, 6]) {
+        x.g.rect(fx, gy + 1, 3, 3, '#52525b');
+        x.g.art(fans[(x.f + n + (fx > 3 ? 1 : 0)) % 2], fx, gy + 1, { k: '#a1a1aa' });
+      }
+    }
+    // heat shimmer above the stack
+    for (let i = 0; i < 3; i++) {
+      const hx = 2 + i * 3 + ((x.f + i) % 2);
+      x.g.set(hx, x.oy + 4 - ((x.f + i) % 3), 'rgba(253,186,116,0.7)');
+    }
+    shadow(x);
+    drawBody(x, pal(x.look));
+    eyes.happy(x);
+    mouths.grin(x);
+    // arm resting on the stack
+    at(x, -1, 12, x.look.shirt), at(x, -2, 12, x.look.skin[0]);
+    // green glow on the face from the LEDs
+    at(x, 2, 6, 'rgba(74,222,128,0.6)');
+  },
+
   struggling(x) {
     shadow(x);
     drawBody(x, pal(x.look));
