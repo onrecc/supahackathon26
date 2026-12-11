@@ -1,4 +1,5 @@
 import { MAX_DEPTH, stateAt, type LifeState } from '../content/engine';
+import { ENDING_BY_ID } from '../content/core';
 import type { Lane, Stat } from '../content/types';
 
 /**
@@ -41,7 +42,8 @@ export type Status =
   | 'zombie'
   | 'skeleton'
   | 'ghost'
-  | 'ascended';
+  | 'ascended'
+  | 'mythic';
 
 export const STATUSES: Status[] = [
   'newborn',
@@ -76,6 +78,7 @@ export const STATUSES: Status[] = [
   'spray-and-pray',
   'supplement-mogul',
   'ascended',
+  'mythic',
   'pharaoh',
   'zombie',
   'skeleton',
@@ -114,6 +117,7 @@ export const STATUS_INFO: Record<Status, { label: string; blurb: string; color: 
   'gpu-baron': { label: 'GPU baron', blurb: 'Hoards compute like a dragon. The fans never stop. Neither does the power bill.', color: '#a3e635' },
   'spray-and-pray': { label: 'Spray & pray', blurb: '900 checks, 900 pre-revenue startups. Term sheets fly like confetti.', color: '#bbf7d0' },
   'supplement-mogul': { label: 'Supplement mogul', blurb: '$300 a bottle, mostly vibes. Use code LONGEVITY at checkout.', color: '#f0abfc' },
+  mythic: { label: 'Mythic', blurb: 'Found a secret ending. Nobody will believe you. The cape is real though.', color: '#c084fc' },
   pharaoh: { label: 'Pharaoh', blurb: 'Died obscenely rich. Buried with the yacht, the RSUs and a crypto wallet.', color: '#fbbf24' },
   zombie: { label: 'Undead', blurb: 'Died in chaos, kept shipping anyway. Still replies to Slack.', color: '#86efac' },
   skeleton: { label: 'Bare bones', blurb: 'Ended early with nothing in the bank. Still rattling about the pivot that almost worked.', color: '#e7e5e4' },
@@ -140,6 +144,7 @@ export function statusOf(path: number[], state: LifeState = stateAt(path)): Stat
     const dm = state.money / d;
     const dc = state.clout / d;
     const dx = state.chaos / d;
+    if (ENDING_BY_ID[state.endingId]?.kind === 'secret') return 'mythic';
     if (d >= MAX_DEPTH && dm + dc >= 2.1) return 'ascended';
     if (dm >= 1.1 && dm >= dc && dm >= dx) return 'pharaoh';
     if (dx >= 1.1 && dx >= dm && dx >= dc) return 'zombie';

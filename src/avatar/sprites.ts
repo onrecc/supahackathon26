@@ -1080,6 +1080,29 @@ const DRAW: Record<Status, Draw> = {
     else x.g.art(['.b.', 'w.w'], mx, my, { w: wing, b: body });
   },
 
+  mythic(x) {
+    const fl = FLOAT[x.f];
+    shadow(x, [8, 7, 6, 7, 8][x.f]);
+    const y = { ...x, oy: x.oy - 1 + fl, dy: 0 };
+    // rainbow trail
+    const rainbow = [C.red, C.orange, C.gold, C.green, C.blueD, '#a855f7'];
+    rainbow.forEach((c, i) => {
+      for (let k = 0; k < 8; k++) if ((k + x.f) % 4 !== 0) x.g.set(y.ox - 2 - k, y.oy + 9 + i, c);
+    });
+    // cape flaps behind
+    const flap = [0, 1, 2, 1, 0][x.f];
+    x.g.art(['rrrrrrrrrrrrrr', '.rrrrrrrrrrrrr.'.slice(0, 14), 'rrrrrrrrrrrrrr', 'Rrrrrrrrrrrrrr', '.RrrrrrrrrrrR.', '..RRR..RRRR...'], y.ox - 1 - flap, y.oy + 10, { r: '#dc2626', R: '#991b1b' });
+    // outfit cycles through the rainbow
+    const hue = rainbow[x.f % rainbow.length];
+    drawBody(y, pal({ ...x.look, shirt: hue }));
+    // star eyes, big grin
+    for (const ex of [3, 8]) {
+      at(y, ex, 4, C.gold), at(y, ex - 1, 5, C.gold), at(y, ex, 5, C.white), at(y, ex + 1, 5, C.gold), at(y, ex, 6, C.gold);
+    }
+    mouths.grin(y);
+    sparkle(x.g, y.ox + [-3, 14, 5, -2, 13][x.f], y.oy + [0, 2, -4, 6, -2][x.f], x.f % 2 === 0, '#f5d0fe');
+  },
+
   pharaoh(x) {
     // treasure glints around
     const glints = [[-6, 20], [16, 18], [-4, 6], [15, 4], [-7, 12]];
