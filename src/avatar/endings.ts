@@ -1,4 +1,4 @@
-import { LANE_INFO, type Lane, type Ordering, type Stat, type Tier } from '../content/types';
+import { LANE_INFO, LANES, type Lane, type Ordering, type Stat, type Tier } from '../content/types';
 import {
   bake,
   blush,
@@ -15,6 +15,9 @@ import {
   sparkle,
   at,
   HEAD,
+  CROWN,
+  MONEYBAG,
+  HEART,
   HOOD,
   DRAW,
   CLOUD,
@@ -36,6 +39,7 @@ import {
 type Draw = (g: Grid, f: number) => void;
 
 const FRAME_W = 32;
+const OUT_C = '#1b1424';
 
 // ---------------------------------------------------------------- parts
 
@@ -616,6 +620,161 @@ function drawExit(exit: string, stat: Stat, lane: Lane | null, seed: string): Dr
   };
 }
 
+// ---------------------------------------------------------------- secrets
+
+const SECRET_SCENES: Record<string, Scene> = {
+  'secret-first-option'(x) {
+    // three choice buttons; the first is ticked every time
+    for (let k = 0; k < 3; k++) {
+      const by = 4 + k * 7;
+      x.g.rect(1, by, 6, 5, k === 0 ? C.green : '#3f3f46');
+      x.g.rect(2, by + 1, 4, 3, k === 0 ? C.greenD : '#27272a');
+    }
+    if (x.f !== 4) x.g.art(['....w', '...w.', 'w.w..', '.w...'], 2, 5, { w: C.white });
+    const y = { ...x, ox: 12 };
+    drawBody(y, pal(x.look));
+    eyes.happy(y);
+    mouths.smile(y);
+    // pointing at the first option
+    for (let i = 1; i <= 4; i++) x.g.set(y.ox - i, y.oy + y.dy + 12, x.look.skin[0]);
+    // big gold 1
+    x.g.art(['.yy', 'yyy', '.yy', '.yy', 'yyyy'], 26, 2, { y: C.gold });
+  },
+  'secret-middle-option'(x) {
+    // balance scales held perfectly level above the head
+    const sw = [0, 1, 0, -1, 0][x.f];
+    x.g.rect(15, 1, 2, 7, '#a1a1aa');
+    x.g.rect(5, 2 + sw, 22, 1, '#d4d4d8');
+    for (const [px, d] of [[5, sw], [22, -sw]] as const) {
+      x.g.rect(px + 1, 3 + d, 1, 3, '#a1a1aa');
+      x.g.rect(px - 1, 6 + d, 5, 1, C.gold);
+    }
+    const y = { ...x, oy: 11, dy: 0 };
+    drawBody(y, pal(x.look));
+    eyes.normal(y);
+    mouths.flat(y);
+    // a perfectly centered = sign on the shirt
+    x.g.rect(y.ox + 4, y.oy + 12, 4, 1, C.white);
+    x.g.rect(y.ox + 4, y.oy + 14, 4, 1, C.white);
+  },
+  'secret-last-option'(x) {
+    // reading an endless scroll right down to the bottom
+    const y = { ...x, oy: x.oy - 3 };
+    drawBody(y, pal(x.look));
+    // reading glasses, eyes darting down the page
+    for (const gx of [2, 7]) {
+      x.g.rect(y.ox + gx, y.oy + y.dy + 4, 3, 3, '#e5e7eb');
+      x.g.set(y.ox + gx + 1, y.oy + y.dy + 5 + (x.f > 2 ? 1 : 0), C.eye);
+    }
+    mouths.smirk(y);
+    const sx = y.ox - 1;
+    const sy = y.oy + 12;
+    x.g.rect(sx, sy, 14, 1, '#d6b08c');
+    x.g.rect(sx + 1, sy + 1, 12, 32 - sy - 1, '#fef3c7');
+    for (let r = sy + 2; r < 31; r += 2) x.g.rect(sx + 2, r, 6 + ((r * 3) % 4), 1, '#a8a29e');
+    // the final line is highlighted
+    x.g.rect(sx + 2, 30, 8, 1, x.f % 2 ? C.pink : '#fbcfe8');
+  },
+  'secret-six-lives'(x) {
+    // six ghostly past selves orbit, one per lane
+    LANES.forEach((ln, k) => {
+      const a = ((x.f / 5 + k / 6) * Math.PI * 2);
+      const cx = Math.round(14 + Math.cos(a) * 13);
+      const cy = Math.round(13 + Math.sin(a) * 10);
+      const col = LANE_INFO[ln].color;
+      x.g.rect(cx, cy, 3, 3, col);
+      x.g.set(cx + 1, cy - 1, mix(col, '#ffffff', 0.4));
+    });
+    drawBody(x, pal(x.look));
+    // patchwork shirt in all six lane colours
+    LANES.forEach((ln, k) => at(x, 2 + (k % 3) * 3, 12 + Math.floor(k / 3) * 2, LANE_INFO[ln].color));
+    LANES.forEach((ln, k) => at(x, 3 + (k % 3) * 3, 12 + Math.floor(k / 3) * 2, LANE_INFO[ln].color));
+    eyes.happy(x);
+    mouths.grin(x);
+  },
+  'secret-net-zero'(x) {
+    // all grey, a big zero hanging like a halo
+    const grey: Look = { skin: ['#d4d4d8', '#a1a1aa'], hair: ['#71717a', '#52525b'], shirt: '#a1a1aa' };
+    const y = { ...x, look: grey };
+    drawBody(y, pal(grey));
+    eyes.normal(y);
+    mouths.flat(y);
+    const hy = x.oy - 8 + [0, -1, -1, 0, 0][x.f];
+    x.g.art(['.zzzz.', 'zz..zz', 'z...zz', 'z..z.z', 'zz.zzz', '.zzzz.'], x.ox + 3, hy, { z: '#e4e4e7' });
+    // balance readout: $0.00
+    x.g.art(['.y.yyy.yyy', 'yyyy.y.y.y', '.y.y.y.y.y', 'yyy.yyy.yyy'.slice(0, 10)], 1, 27, { y: '#a1a1aa' });
+  },
+  'secret-had-it-all'(x) {
+    // napping on a pile of gold, crown askew, hearts and coins drifting
+    x.g.art(
+      ['.......yyyyyyy.........', '...yyyyyyYyyyyyyyy.....', '.yyyyYyyyyyyyyYyyyyyy..', 'yyyyyyyyyyyyyyyyyyyyyyyy'],
+      4,
+      26,
+      { y: C.gold, Y: '#fef08a' },
+    );
+    x.g.rect(0, 30, FRAME_W, 2, C.goldD);
+    const y = { ...x, oy: x.oy + 1, dy: 0 };
+    drawBody(y, pal(x.look));
+    // asleep: closed eyes, small smile
+    for (const ex of [2, 7]) at(y, ex, 5, C.eye), at(y, ex + 1, 5, C.eye);
+    mouths.smile(y);
+    blush(y);
+    x.g.art(CROWN, y.ox + 3, y.oy - 3, { y: C.gold, Y: C.goldD, r: C.red, b: C.blueD });
+    x.g.art(MONEYBAG, 1, 18, { t: C.brown, o: OUT_C, T: darken(C.brown), a: '#a3a380', g: C.gold, G: C.goldD });
+    // Zz drifts up
+    const zy = 8 - x.f;
+    x.g.art(['zzz', '.z.', 'zzz'], 24, zy, { z: C.white });
+    x.g.art(HEART, 26, 14 - (x.f % 3), { k: C.pink });
+  },
+  'secret-entropy'(x) {
+    // a tornado of scattered pixels; you spin in the middle
+    const cols = [C.red, C.gold, C.green, C.blueD, C.pink, '#a78bfa'];
+    for (let k = 0; k < 22; k++) {
+      const a = ((k / 22) * 4 + x.f / 5) * Math.PI * 2;
+      const r = 3 + (k % 11);
+      x.g.set(Math.round(16 + Math.cos(a) * r), Math.round(28 - k), cols[k % cols.length]);
+    }
+    const y = { ...x, dy: BOB[x.f] };
+    drawBody(y, pal(x.look));
+    eyes.spiral(y);
+    mouths.manic(y);
+    // the head flips each frame: you can't tell which way you're facing
+    if (x.f % 2) for (let r = 0; r < 10; r++) {
+      const row: (string | null)[] = [];
+      for (let i = 0; i < 12; i++) row.push(x.g.g[y.oy + y.dy + r]?.[y.ox + i] ?? null);
+      row.reverse().forEach((c, i) => c !== undefined && x.g.set(y.ox + i, y.oy + y.dy + r, c));
+    }
+  },
+  'secret-deep-red': (x) => {
+    // everything tinted red, IOUs piled high, empty pockets
+    for (let k = 0; k < 6; k++) {
+      const px = (k * 11 + 2) % 28;
+      const py = 18 + ((k * 5) % 10);
+      x.g.art(['wwww', 'wrrw', 'wwww'], px, py, { w: '#fecaca', r: C.red });
+    }
+    const red: Look = { ...x.look, shirt: '#7f1d1d' };
+    drawBody(x, pal(red));
+    eyes.sad(x);
+    mouths.frown(x);
+    // pockets turned out
+    at(x, 0, 15, C.white), at(x, 11, 15, C.white);
+    // the debt counter ticks up
+    x.g.art(['r.r', '.r.', 'r.r'], 2, 3, { r: C.red });
+    for (let k = 0; k <= x.f; k++) x.g.rect(6 + k * 3, 3, 2, 3, k % 2 ? '#b91c1c' : C.red);
+    x.g.rect(0, 0, FRAME_W, 1, '#7f1d1d');
+  },
+};
+
+function drawSecret(id: string, seed: string): Draw {
+  return (g, f) => {
+    const x = person(g, f, lookFor(null, seed));
+    x.look = { ...x.look, shirt: '#a78bfa' };
+    SECRET_SCENES[id](x);
+    // every secret gets a purple shimmer in the corner
+    if (f === 1 || f === 3) sparkle(g, f === 1 ? 29 : 28, f === 1 ? 29 : 27, true, '#c4b5fd');
+  };
+}
+
 // ---------------------------------------------------------------- public
 
 const FALLBACK: Draw = (g, f) => {
@@ -627,6 +786,7 @@ const FALLBACK: Draw = (g, f) => {
 
 /** The drawing for an ending id; unknown ids get a plain portrait. */
 export function endingDraw(id: string, seed: string): Draw {
+  if (SECRET_SCENES[id]) return drawSecret(id, seed);
   const full = id.split('.');
   if (full.length === 4) return drawFull(full[0] as Lane, full[1] as Lane, full[2] as Ordering, full[3] as Tier, seed);
   const m = id.match(/^(.*)-(money|clout|chaos)$/);
