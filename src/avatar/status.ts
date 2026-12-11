@@ -1,0 +1,68 @@
+import { MAX_DEPTH, stateAt, type LifeState } from '../content/engine';
+
+/**
+ * How a life is going, derived from its stats. Stats grow roughly +1 per
+ * choice, so they are normalised by depth (choices made) before comparing.
+ */
+export type Status =
+  | 'newborn'
+  | 'grinding'
+  | 'loaded'
+  | 'famous'
+  | 'thriving'
+  | 'unhinged'
+  | 'burnt-out'
+  | 'struggling'
+  | 'broke'
+  | 'ghost'
+  | 'ascended';
+
+export const STATUSES: Status[] = [
+  'newborn',
+  'grinding',
+  'loaded',
+  'famous',
+  'thriving',
+  'unhinged',
+  'burnt-out',
+  'struggling',
+  'broke',
+  'ascended',
+  'ghost',
+];
+
+export const STATUS_INFO: Record<Status, { label: string; blurb: string; color: string }> = {
+  newborn: { label: 'Fresh spawn', blurb: 'Zero years old. Infinite potential. Zero runway.', color: '#f9a8d4' },
+  grinding: { label: 'Grinding', blurb: 'Heads down, shipping. Loading bar never quite fills.', color: '#93c5fd' },
+  loaded: { label: 'Loaded', blurb: 'Money printer goes brrr. Sunglasses stay on indoors.', color: '#facc15' },
+  famous: { label: 'Main character', blurb: 'Everyone knows your name. Nobody knows your product.', color: '#f472b6' },
+  thriving: { label: 'Thriving', blurb: 'Rich, famous and somehow still likable. Wear the crown.', color: '#fbbf24' },
+  unhinged: { label: 'Unhinged', blurb: 'Chaos is your love language. Things are on fire. Good.', color: '#fb923c' },
+  'burnt-out': { label: 'Burnt out', blurb: 'Running on cold brew and spite. Battery at 3%.', color: '#a1a1aa' },
+  struggling: { label: 'Struggling', blurb: 'A small personal rain cloud follows you to standup.', color: '#60a5fa' },
+  broke: { label: 'Broke', blurb: 'Wallet so empty a moth moved in.', color: '#a8a29e' },
+  ghost: { label: 'Ghost', blurb: 'Life over. Still haunting LinkedIn.', color: '#e0e7ff' },
+  ascended: { label: 'Ascended', blurb: 'Lived the whole thing and earned a halo for it.', color: '#fde68a' },
+};
+
+/** Status of a life at `path`. */
+export function statusOf(path: number[], state: LifeState = stateAt(path)): Status {
+  const d = path.length;
+  if (d === 0) return 'newborn';
+  if (state.endingId) {
+    // early death or a modest full life -> ghost; a big full life -> halo
+    if (d < MAX_DEPTH) return 'ghost';
+    return state.money + state.clout >= 18 ? 'ascended' : 'ghost';
+  }
+  const m = state.money / d;
+  const c = state.clout / d;
+  const x = state.chaos / d;
+  if (m + c >= 2 && m >= 0.7 && c >= 0.7) return 'thriving';
+  if (d >= 3 && x >= 1.2 && m + c < 1.2) return 'burnt-out';
+  if (x >= (d <= 2 ? 1.5 : 1.3)) return 'unhinged';
+  if (state.money < 0) return 'broke';
+  if (m >= 1) return 'loaded';
+  if (c >= 1.2) return 'famous';
+  if (d >= 2 && m + c < 1.1) return 'struggling';
+  return 'grinding';
+}

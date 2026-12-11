@@ -1,0 +1,404 @@
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { ensureSession, supabase, type LifeRow } from './supabase';
+import { isLiving, useLives } from './useLives';
+import { Tree } from './Tree';
+import { Avatar, Hud, fmtMoney, netWorth } from './Hud';
+import { PixelIcon } from './PixelIcon';
+import { ageAt, endingOf, MAX_DEPTH, pathKey, sceneAt, stateAt } from './content/engine';
+import { ENDING_BY_ID, ENDINGS } from './content/core';
+import { LANE_INFO, STAGES } from './content/types';
+
+const LS_KEY = 'fork-my-life:current';
+const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+
+function randomLife(): number[] {
+  const p: number[] = [];
+  while (p.length < MAX_DEPTH && !stateAt(p).endingId) p.push(Math.floor(Math.random() * 3));
+  return p;
+}
+
+/** Scroll progress 0..1 of the (invisible) document scroll. */
+function useScrollProgress() {
+  const [p, setP] = useState(0);
+  useEffect(() => {
+    const on = () => {
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      setP(max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0);
+    };
+    on();
+    window.addEventListener('scroll', on, { passive: true });
+    window.addEventListener('resize', on);
+    return () => {
+      window.removeEventListener('scroll', on);
+      window.removeEventListener('resize', on);
+    };
+  }, []);
+  return p;
+}
+
+function useNow(ms = 15000) {
+  const [now, setNow] = useState(Date.now());
+  useEffect(() => {
+    const t = setInterval(() => setNow(Date.now()), ms);
+    return () => clearInterval(t);
+  }, [ms]);
+  return now;
+}
+
+function Timeline({ path, last }: { path: number[]; last?: number }) {
+  const start = last ? Math.max(0, path.length - last) : 0;
+  return (
+    <ol className="space-y-1 text-sm">
+      {path.slice(start).map((c, j) => {
+        const i = start + j;
+        const scene = sceneAt(path.slice(0, i));
+        const st = stateAt(path.slice(0, i + 1));
+        return (
+          <li key={i} className="rise flex gap-2 items-baseline">
+            <span className="w-7 shrink-0 text-right font-pixel text-[10px] text-zinc-500">{STAGES[i].age}</span>
+            <span className="w-2 h-2 shrink-0" style={{ background: st.lane ? LANE_INFO[st.lane].color : '#a1a1aa' }} />
+            <span className={i === path.length - 1 ? 'text-white' : 'text-zinc-400'}>{scene?.options[c]?.text}</span>
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
+
+function EndingCard({ path, others }: { path: number[]; others?: number }) {
+  const ending = endingOf(path);
+  if (!ending) return null;
+  const early = path.length < MAX_DEPTH;
+  const worth = netWorth(stateAt(path).money);
+  return (
+    <div className="rise pixel-box p-4 text-center">
+      <div className="flex justify-center mb-3">
+        <Avatar lane={stateAt(path).lane} depth={MAX_DEPTH} size={72} />
+      </div>
+      <div className="font-pixel text-[10px] text-zinc-500 mb-1">
+        {early ? `ended at ${ageAt(path.length)}` : 'lived to the grave'} · died worth {fmtMoney(worth)}
+      </div>
+      <div className="font-pixel text-lg text-white">{ending.title}</div>
+      <p className="text-zinc-400 mt-1 text-sm">{ending.epitaph}</p>
+      {others !== undefined && (
+        <p className="font-pixel text-[10px] text-[#3ecf8e] mt-3">
+          {others === 0 ? 'first ever to end here' : `+${plural(others, 'other life', 'other lives')} ended here`}
+        </p>
+      )}
+    </div>
+  );
+}
+
+function Graveyard({ lives, myLifeId }: { lives: LifeRow[]; myLifeId: string | null }) {
+  const groups = useMemo(() => {
+    const m = new Map<string, LifeRow[]>();
+    for (const l of lives) if (l.finished && l.ending_id) m.set(l.ending_id, [...(m.get(l.ending_id) ?? []), l]);
+    return [...m.entries()].sort((a, b) => b[1].length - a[1].length);
+  }, [lives]);
+  return (
+    <div className="max-w-xl mx-auto">
+      <div className="flex items-baseline justify-between mb-3">
+        <h2 className="font-pixel text-sm">graveyard</h2>
+        <span className="font-pixel text-[10px] text-zinc-500">
+          {groups.length}/{ENDINGS.length} endings found
+        </span>
+      </div>
+      {groups.length === 0 && <p className="text-sm text-zinc-500">Nobody has died yet.</p>}
+      <ul className="space-y-2">
+        {groups.map(([id, ls]) => {
+          const e = ENDING_BY_ID[id];
+          if (!e) return null;
+          return (
+            <li key={id} className="rise pixel-box p-2.5">
+              <div className="flex items-center gap-2">
+                <Avatar lane={stateAt(ls[0].path).lane} depth={MAX_DEPTH} size={32} />
+                <span className="text-sm flex-1">{e.title}</span>
+                <span className="font-pixel text-[10px] text-zinc-400">×{ls.length}</span>
+              </div>
+              <div className="flex flex-wrap gap-1 mt-1.5">
+                {ls.slice(-40).map((l) => (
+                  <span
+                    key={l.id}
+                    className={`font-pixel text-[9px] px-1.5 py-0.5 ${l.id === myLifeId ? 'bg-[#3ecf8e] text-black' : 'bg-zinc-800 text-zinc-300'}`}
+                  >
+                    {l.initials?.trim() || '???'}
+                  </span>
+                ))}
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  );
+}
+
+type Reveal = { atPath: number[]; picked: number; pct: number[] } | null;
+
+export default function App() {
+  const { lives: livesMap, patchLocal } = useLives();
+  const lives = useMemo(() => [...livesMap.values()], [livesMap]);
+  const now = useNow();
+  const progress = useScrollProgress();
+  const [demoPaths] = useState(() => [randomLife(), randomLife(), randomLife(), randomLife()]);
+
+  const [lifeId, setLifeId] = useState<string | null>(() => localStorage.getItem(LS_KEY));
+  const myLife = lifeId ? livesMap.get(lifeId) ?? null : null;
+  const [busy, setBusy] = useState(false);
+  const [reveal, setReveal] = useState<Reveal>(null);
+  const [initials, setInitials] = useState('');
+  const [tab, setTab] = useState<'tree' | 'graves'>('tree');
+  const [error, setError] = useState<string | null>(null);
+  const revealTimer = useRef<number | null>(null);
+
+  const path = myLife?.path ?? [];
+  const playing = !!myLife;
+  const finished = !!myLife?.finished;
+
+  const living = lives.filter((l) => isLiving(l, now)).length;
+  const dead = lives.filter((l) => l.finished).length;
+
+  // landing: cycle the tree highlight through real lives (random previews if none yet)
+  const [clock, setClock] = useState(0);
+  useEffect(() => {
+    if (playing) return;
+    const t0 = performance.now();
+    const t = setInterval(() => setClock(performance.now() - t0), 80);
+    return () => clearInterval(t);
+  }, [playing]);
+  const pool = useMemo(() => {
+    const seen = new Set<string>();
+    const real: { path: number[]; initials: string | null }[] = [];
+    for (const l of [...lives].reverse()) {
+      if (!l.finished) continue;
+      const k = pathKey(l.path);
+      if (seen.has(k)) continue;
+      seen.add(k);
+      real.push({ path: l.path, initials: l.initials });
+      if (real.length >= 24) break;
+    }
+    return real.length ? real : demoPaths.map((p) => ({ path: p, initials: null }));
+  }, [lives, demoPaths]);
+  const phase = clock / 3600 + progress * 6;
+  const focus = pool[Math.floor(phase) % pool.length];
+  const frac = phase - Math.floor(phase);
+  const focusShown = Math.min(focus.path.length, Math.floor((frac / 0.7) * focus.path.length) + 1);
+
+  async function startLife() {
+    setBusy(true);
+    setError(null);
+    try {
+      await ensureSession();
+      const { data, error } = await supabase.from('lives').insert({ path: [] }).select().single();
+      if (error) throw error;
+      patchLocal(data as LifeRow);
+      setLifeId(data.id);
+      localStorage.setItem(LS_KEY, data.id);
+      setInitials('');
+      setTab('tree');
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function choose(i: number) {
+    if (!myLife || busy || reveal) return;
+    const newPath = [...path, i];
+    const st = stateAt(newPath);
+    const done = !!st.endingId;
+
+    const counts = [0, 0, 0];
+    const key = pathKey(path);
+    for (const l of lives) {
+      if (l.id === myLife.id) continue;
+      if (l.path.length > path.length && pathKey(l.path.slice(0, path.length)) === key) counts[l.path[path.length]]++;
+    }
+    counts[i]++;
+    const total = counts.reduce((a, b) => a + b, 0);
+    setReveal({ atPath: path, picked: i, pct: counts.map((c) => Math.round((c / total) * 100)) });
+
+    patchLocal({ ...myLife, path: newPath, ending_id: st.endingId, finished: done, updated_at: new Date().toISOString() });
+    if (revealTimer.current) clearTimeout(revealTimer.current);
+    revealTimer.current = window.setTimeout(() => setReveal(null), 1300);
+    const { error } = await supabase
+      .from('lives')
+      .update({ path: newPath, ending_id: st.endingId, finished: done })
+      .eq('id', myLife.id);
+    if (error) setError(error.message);
+  }
+
+  async function saveInitials() {
+    if (!myLife) return;
+    const v = initials.trim().toUpperCase().slice(0, 4);
+    if (!v) return;
+    patchLocal({ ...myLife, initials: v });
+    const { error } = await supabase.from('lives').update({ initials: v }).eq('id', myLife.id);
+    if (error) setError(error.message);
+  }
+
+  const othersWithMyEnding = myLife?.ending_id
+    ? lives.filter((l) => l.finished && l.ending_id === myLife.ending_id && l.id !== myLife.id).length
+    : 0;
+
+  const scenePath = reveal ? reveal.atPath : path;
+  const scene = playing && (!finished || reveal) ? sceneAt(scenePath) : null;
+  const treePath = playing ? path : focus.path.slice(0, focusShown);
+  const focusDone = focusShown >= focus.path.length;
+  const focusEnding = focusDone ? endingOf(focus.path) : null;
+
+  return (
+    <>
+      <div className="stage flex flex-col md:grid md:grid-cols-2">
+        {/* left half: live git tree */}
+        <section className="relative h-[46dvh] md:h-auto min-h-0 border-b-2 md:border-b-0 md:border-r-2 border-[#2e2e2e] bg-[#0c0c0c]">
+          {playing && (
+            <div className="absolute top-3 left-3 z-10 flex gap-1">
+              <button onClick={() => setTab('tree')} className={`tab ${tab === 'tree' ? 'tab-on' : ''}`}>
+                live tree
+              </button>
+              <button onClick={() => setTab('graves')} className={`tab ${tab === 'graves' ? 'tab-on' : ''}`}>
+                graveyard
+              </button>
+            </div>
+          )}
+          {tab === 'tree' || !playing ? (
+            <div className="absolute inset-0 p-3">
+              <Tree lives={lives} myPath={treePath} ghost={!playing} dimOthers={!playing} now={now} />
+            </div>
+          ) : (
+            <div className="absolute inset-0 overflow-y-auto thin-scroll p-5 pt-14">
+              <Graveyard lives={lives} myLifeId={lifeId} />
+            </div>
+          )}
+          {!playing && (
+            <div key={pathKey(focus.path)} className="rise absolute top-4 left-4 flex items-center gap-2.5 pixel-box px-2.5 py-2">
+              <Avatar lane={stateAt(focus.path.slice(0, focusShown)).lane} depth={focusShown} size={36} />
+              <div className="font-pixel text-[10px] leading-tight">
+                <div className="text-[#3ecf8e]">{focus.initials?.trim() || (lives.length ? '???' : 'a random life')}</div>
+                <div className="text-zinc-400">
+                  {focusEnding ? focusEnding.title : `age ${STAGES[Math.min(focusShown, STAGES.length - 1)].age}`}
+                </div>
+              </div>
+            </div>
+          )}
+        </section>
+
+        {/* right half */}
+        <section className={`flex-1 min-h-0 thin-scroll ${playing ? 'overflow-y-auto' : 'overflow-hidden'}`}>
+          <div className="max-w-md mx-auto px-6 py-8 space-y-4 min-h-full flex flex-col justify-center">
+            {!playing && (
+              <div className="space-y-6">
+                <div>
+                  <h1 className="font-pixel text-5xl md:text-7xl leading-[0.95] text-white">
+                    Fork your <span className="text-[#3ecf8e]">life.</span>
+                  </h1>
+                  <p className="mt-4 text-zinc-400 md:text-lg">Ten choices from crib to grave.</p>
+                </div>
+                <button onClick={startLife} disabled={busy} className="btn-pixel w-full py-3.5 text-sm">
+                  {busy ? 'being born…' : 'start playing'}
+                </button>
+                <div className="flex gap-4 font-pixel text-[10px] text-zinc-500">
+                  <span className="flex items-center gap-1.5">
+                    <PixelIcon name="live" size={10} color="#3ecf8e" className="animate-pulse" />
+                    {living} living now
+                  </span>
+                  <span className="flex items-center gap-1.5">
+                    <PixelIcon name="grave" size={10} color="#71717a" />
+                    {plural(dead, 'grave', 'graves')}
+                  </span>
+                </div>
+              </div>
+            )}
+            {playing && scene && (
+              <div key={pathKey(scenePath)} className="rise space-y-3">
+                <Hud state={stateAt(reveal ? [...scenePath, reveal.picked] : scenePath)} depth={scenePath.length} />
+                <div className="flex items-center font-pixel text-[10px] text-zinc-500">
+                  <span>
+                    age {STAGES[scenePath.length].age} · {STAGES[scenePath.length].title}
+                  </span>
+                  <span className="ml-auto">
+                    {scenePath.length + 1}/{MAX_DEPTH}
+                  </span>
+                </div>
+                <p className="text-lg leading-snug text-white">{scene.prompt}</p>
+                <div className="grid gap-2">
+                  {scene.options.map((o, i) => {
+                    const r = reveal;
+                    const picked = r?.picked === i;
+                    return (
+                      <button
+                        key={i}
+                        onClick={() => choose(i)}
+                        disabled={!!r}
+                        className={`option relative overflow-hidden text-left px-3 py-2.5 ${picked ? 'option-picked' : ''} ${r && !picked ? 'opacity-50' : ''}`}
+                      >
+                        {r && (
+                          <span
+                            className="absolute inset-y-0 left-0 bg-[#3ecf8e]/15 transition-all duration-700"
+                            style={{ width: `${r.pct[i]}%` }}
+                          />
+                        )}
+                        <span className="relative flex justify-between gap-2">
+                          <span>{o.text}</span>
+                          {r && <span className="font-pixel text-xs text-[#3ecf8e]">{r.pct[i]}%</span>}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+                {reveal && <p className="font-pixel text-[10px] text-zinc-500">% of everyone at this fork</p>}
+              </div>
+            )}
+
+            {playing && finished && !reveal && (
+              <div className="space-y-3">
+                <EndingCard path={path} others={othersWithMyEnding} />
+                {myLife?.initials ? (
+                  <p className="text-center font-pixel text-xs text-zinc-400">
+                    your grave reads <span className="text-[#3ecf8e]">{myLife.initials}</span>
+                  </p>
+                ) : (
+                  <form
+                    className="flex gap-2"
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      saveInitials();
+                    }}
+                  >
+                    <input
+                      value={initials}
+                      onChange={(e) => setInitials(e.target.value.toUpperCase().slice(0, 4))}
+                      placeholder="your initials"
+                      maxLength={4}
+                      className="flex-1 min-w-0 bg-[#0a0a0a] border-2 border-[#2e2e2e] px-3 py-2 font-pixel text-sm uppercase outline-none focus:border-[#3ecf8e]"
+                    />
+                    <button className="btn-pixel px-4">carve it</button>
+                  </form>
+                )}
+                <div className="grid grid-cols-2 gap-2">
+                  <button onClick={startLife} disabled={busy} className="btn-ghost py-2">
+                    fork a new life
+                  </button>
+                  <button onClick={() => setTab('graves')} className="btn-ghost py-2">
+                    see the graveyard
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {playing && path.length > 0 && (
+              <div>
+                <div className="font-pixel text-[10px] text-zinc-500 mb-1">your life</div>
+                <Timeline path={path} />
+              </div>
+            )}
+            {error && <p className="text-xs text-red-400">{error}</p>}
+          </div>
+        </section>
+      </div>
+      <div className="scroll-spacer" aria-hidden />
+    </>
+  );
+}

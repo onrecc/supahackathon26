@@ -10,6 +10,11 @@ export function useLives() {
     let cancelled = false;
     const upsert = (row: LifeRow) =>
       setLives((prev) => {
+        const cur = prev.get(row.id);
+        // ignore stale echoes of our own optimistic updates
+        if (cur && (cur.path.length > row.path.length || (cur.initials && !row.initials) || (cur.finished && !row.finished))) {
+          return prev;
+        }
         const next = new Map(prev);
         next.set(row.id, row);
         return next;
