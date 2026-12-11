@@ -56,11 +56,16 @@ export function Live() {
     if (loaded && wantFresh.current) {
       wantFresh.current = false;
       setBaseline(snapshot());
+      setEvents([]);
     }
   }, [loaded]);
   useEffect(() => {
     const on = (e: KeyboardEvent) => {
-      if (e.key === 'r') setBaseline(snapshot());
+      // only the projector view resets: no data is deleted
+      if (e.key === 'r') {
+        setBaseline(snapshot());
+        setEvents([]);
+      }
       if (e.key === 'a') setBaseline(null);
       if (e.key === 'f') document.documentElement.requestFullscreen?.();
     };
