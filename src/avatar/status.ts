@@ -1,4 +1,5 @@
 import { MAX_DEPTH, stateAt, type LifeState } from '../content/engine';
+import type { Lane, Stat } from '../content/types';
 
 /**
  * How a life is going, derived from its stats. Stats grow roughly +1 per
@@ -10,6 +11,7 @@ export type Status =
   | 'teen'
   | 'midlife-crisis'
   | 'silver-fox'
+  | 'whale'
   | 'grinding'
   | 'loaded'
   | 'famous'
@@ -35,6 +37,7 @@ export const STATUSES: Status[] = [
   'broke',
   'midlife-crisis',
   'silver-fox',
+  'whale',
   'ascended',
   'ghost',
 ];
@@ -53,8 +56,14 @@ export const STATUS_INFO: Record<Status, { label: string; blurb: string; color: 
   broke: { label: 'Broke', blurb: 'Wallet so empty a moth moved in.', color: '#a8a29e' },
   'midlife-crisis': { label: 'Midlife crisis', blurb: 'New leather jacket, new guitar, new pronunciation of "synergy".', color: '#f87171' },
   'silver-fox': { label: 'Silver fox', blurb: 'Quarter-zip, natural wine, angel checks. Aging like a term sheet.', color: '#e4e4e7' },
+  whale: { label: 'Crypto whale', blurb: 'Laser eyes, diamond hands, one tweet moves the market.', color: '#eab308' },
   ghost: { label: 'Ghost', blurb: 'Life over. Still haunting LinkedIn.', color: '#e0e7ff' },
   ascended: { label: 'Ascended', blurb: 'Lived the whole thing and earned a halo for it.', color: '#fde68a' },
+};
+
+/** Lane-specific looks, used when the life's top stat is running hot in that lane. */
+const FLAVOR: Partial<Record<Lane, Partial<Record<Stat, Status>>>> = {
+  crypto: { money: 'whale' },
 };
 
 /** Status of a life at `path`. Rules are checked top to bottom; first match wins. */
@@ -75,6 +84,10 @@ export function statusOf(path: number[], state: LifeState = stateAt(path)): Stat
   if (d >= 3 && x >= 1.2 && m + c < 1.2) return 'burnt-out';
   if (d >= 8 && x >= 1) return 'midlife-crisis';
   if (d >= 8 && m + c >= 1.6) return 'silver-fox';
+  const rates: Record<Stat, number> = { money: m, clout: c, chaos: x };
+  const top = (Object.keys(rates) as Stat[]).sort((a, b) => rates[b] - rates[a])[0];
+  const flavor = state.lane ? FLAVOR[state.lane]?.[top] : undefined;
+  if (flavor && rates[top] >= 1) return flavor;
   if (x >= (d <= 2 ? 1.5 : 1.3)) return 'unhinged';
   if (state.money < 0) return 'broke';
   if (m >= 1) return 'loaded';

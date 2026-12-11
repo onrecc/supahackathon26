@@ -550,6 +550,28 @@ const DRAW: Record<Status, Draw> = {
     x.g.rect(gx, gy + 6, 3, 1, glass);
   },
 
+  whale(x) {
+    shadow(x);
+    drawBody(x, pal(x.look));
+    mouths.smirk(x);
+    // laser eyes: beams flicker in width and brightness
+    const core = x.f % 2 ? '#ff4d4d' : '#ff1f1f';
+    const glow = x.f % 2 ? 'rgba(252,165,165,0.8)' : 'rgba(252,165,165,0.5)';
+    const reach = [10, 12, 11, 12, 10][x.f];
+    for (const [ex, dir] of [[3, -1], [8, 1]] as const) {
+      at(x, ex, 4, '#fff1f2'), at(x, ex, 5, core);
+      for (let i = 1; i <= reach; i++) {
+        at(x, ex + dir * i, 4, i % 3 === x.f % 3 ? glow : core);
+        if (i > 2) at(x, ex + dir * i, 5, glow);
+      }
+    }
+    // diamond in hand
+    const dp = { d: '#67e8f9', D: '#0891b2', w: C.white };
+    x.g.art(['.ddd.', 'dDdDd', '.dDd.', '..d..'], x.ox + 10, x.oy + x.dy + 11, dp);
+    const shine = [[11, 11], [12, 11], [13, 11], [12, 12], [-1, -1]][x.f];
+    if (shine[0] > 0) x.g.set(x.ox + shine[0], x.oy + x.dy + shine[1], C.white);
+  },
+
   struggling(x) {
     shadow(x);
     drawBody(x, pal(x.look));
